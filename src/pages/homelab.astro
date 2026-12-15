@@ -4,6 +4,8 @@ import Window from '../components/os/Window.astro';
 import HomelabMap from '../components/HomelabMap.astro';
 import { builtNow, notes, roadmap, stateLabel } from '../data/homelab';
 
+const total = roadmap.flatMap((p) => p.items).length;
+const planned = roadmap.flatMap((p) => p.items).filter((i) => i.state === 'planned' && i.id.startsWith('P'));
 const counts = roadmap.flatMap((p) => p.items).reduce(
   (acc, i) => ((acc[i.state] = (acc[i.state] ?? 0) + 1), acc),
   {} as Record<string, number>,
@@ -12,22 +14,27 @@ const counts = roadmap.flatMap((p) => p.items).reduce(
 
 <Base
   title="Homelab"
-  description="Rafif Dzaky Daniswara's Proxmox homelab with Terraform, Ansible, DNS, Tailscale and Docker. Each part is labelled running, partial or planned."
+  description="Rafif Dzaky Daniswara's Proxmox homelab: VMs and LXC from Terraform and Ansible, Cloudflare Tunnel and Tailscale behind CGNAT, and the public apps it runs."
   socialImage="/og-homelab.png"
   socialImageAlt="PitOS share card for Rafif Dzaky Daniswara's Proxmox homelab"
   current="homelab"
 >
   <Window title="Files · ~/homelab" as="p" id="lab" bodyClass="page-top">
-    <p class="kicker">Personal project · not production · one physical host</p>
-    <h1>A single-host lab for the things I don't run at work yet</h1>
+    <p class="kicker">Personal project · one physical host · behind CGNAT</p>
+    <h1>One Proxmox host that runs my own apps</h1>
     <p class="lede">
-      I use a Proxmox homelab to practise infrastructure as code, DNS, networking, remote access and service operations.
-      It's separate from my professional work. Each item is labelled running, partial or planned.
+      This site, Pit Wall On-Call, Warta Fajar and openGym run on one machine at home. I build it with Terraform and
+      Ansible. The apps that hold data get nightly backups with weekly restore tests, nothing listens on a public port,
+      and when it breaks I write a postmortem. It's separate from my professional work.
     </p>
+    <p class="actions"><a class="btn" href="https://github.com/rafifdzaky27/homelab-infra">Terraform, Ansible and runbooks on GitHub</a></p>
   </Window>
 
   <Window title="Monitoring · homelab map" id="map" bodyClass="pad">
-    <HomelabMap />
+    <HomelabMap layout="side" />
+    <p class="planned-list meta">
+      <b>Planned, not built:</b> {planned.map((i) => i.name).join(' · ')}. Details in the <a href="#roadmap">roadmap</a>.
+    </p>
   </Window>
 
   <Window title="Deploys · running now" id="now" bodyClass="pad">
@@ -73,14 +80,13 @@ const counts = roadmap.flatMap((p) => p.items).reduce(
 
   <Window title="Docs · learning roadmap" id="roadmap" bodyClass="pad">
     <p class="lede">
-      My own 31-module curriculum. The order is the plan, not completion dates. First up: running the{' '}
-      <a href="/work/ci-cd">v2 pipeline template</a> end to end here, on a golden workload with a private registry (P06)
-      and a self-hosted CI runner (P11).
+      My own {total}-module curriculum. The order is the plan, not completion dates. Monitoring for the lab itself (P10)
+      and an off-site backup copy (P14) are still open.
     </p>
-    <p class="meta tally">{counts.partial ?? 0} partially built · {counts.planned ?? 0} planned</p>
+    <p class="meta tally">{counts.live ?? 0} running · {counts.partial ?? 0} partially built · {counts.planned ?? 0} planned</p>
 
     <details class="roadmap panel">
-      <summary>Show the full roadmap <span class="meta">(31 modules)</span></summary>
+      <summary>Show the full roadmap <span class="meta">({total} modules)</span></summary>
       <div class="phases">
         {
           roadmap.map((p) => (
@@ -108,6 +114,19 @@ const counts = roadmap.flatMap((p) => p.items).reduce(
 </Base>
 
 <style>
+  .planned-list {
+    margin-top: var(--s-4);
+    line-height: 1.6;
+  }
+
+  .planned-list b {
+    color: var(--text);
+  }
+
+  .planned-list a {
+    color: var(--accent-text);
+  }
+
   .now {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
