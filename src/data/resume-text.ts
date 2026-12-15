@@ -2,7 +2,7 @@
 // version (Caddy rewrites / to /cli.txt for curl, wget and HTTPie), and
 // /resume.txt is the same text without colour codes.
 import { person, experience, skills, education, credentials } from './profile';
-import { careerStart, devopsStart, monthsSince, formatDuration } from './time';
+import { devopsStart, monthsSince, formatDuration } from './time';
 import { build } from './build';
 
 const W = 76;
@@ -15,11 +15,14 @@ export function resumeText(color: boolean) {
   const dim = (s: string) => c('2', s);
   const green = (s: string) => c('32', s);
 
-  const wrap = (text: string, indent: string) => {
+  // `first` is how many columns the first line already uses (its prefix); later
+  // lines start with `indent`. Every line stays within W columns.
+  const wrap = (text: string, indent: string, first = indent.length) => {
     const lines: string[] = [];
     let line = '';
     for (const word of text.split(/\s+/)) {
-      if ((indent + line + ' ' + word).trim().length > W && line) {
+      const used = lines.length ? indent.length : first;
+      if (used + (line ? line.length + 1 : 0) + word.length > W && line) {
         lines.push(line);
         line = word;
       } else line = line ? `${line} ${word}` : word;
@@ -39,20 +42,22 @@ export function resumeText(color: boolean) {
     `${teal('  │')}  ${bold(title)}  ${teal('│')}`,
     teal(`  └${bar}┘`),
     `  ${person.location} · ${person.email} · ${person.phone}`,
-    `  ${dim(`${formatDuration(monthsSince(careerStart))} in software, ${formatDuration(monthsSince(devopsStart))} in DevOps`)}`,
+    `  ${dim(`${formatDuration(monthsSince(devopsStart))} in DevOps`)}`,
   );
 
   out.push(
     cmd('whoami'),
     wrap(
-      `DevOps Engineer at ${person.employer}. I look after everything after a merge for 20+ production services: CI/CD pipelines, Linux VPS operations, domains, DNS and SSL, access, monitoring and incident response.`,
+      `DevOps Engineer at ${person.employer}, owning CI/CD, Linux servers and observability for 19 production services. I built a versioned blue/green deployment platform and raised monitoring coverage from 50% to 100%. Full-stack background in Node.js, React and Laravel.`,
       '',
     ),
   );
 
   out.push(cmd('cat experience.log'));
   for (const r of experience) {
-    out.push(`${green('▸')} ${bold(r.title)} ${dim('@')} ${r.org} ${dim(`(${r.period})`)}`);
+    const head = `▸ ${r.title} @ ${r.org} (${r.period})`;
+    if (head.length <= W) out.push(`${green('▸')} ${bold(r.title)} ${dim('@')} ${r.org} ${dim(`(${r.period})`)}`);
+    else out.push(`${green('▸')} ${bold(r.title)}`, `  ${dim('@')} ${r.org} ${dim(`(${r.period})`)}`);
     for (const p of r.points) out.push(`  • ${wrap(p, '    ')}`);
     out.push('');
   }
@@ -60,7 +65,10 @@ export function resumeText(color: boolean) {
   out.push(cmd('cat skills.yml'));
   for (const g of [skills.work, skills.lab, skills.learning]) {
     out.push(`${teal(g.label.toLowerCase().replace(/ /g, '_'))}:  ${dim(`# ${g.note}`)}`);
-    for (const a of g.groups) out.push(`  ${a.area.toLowerCase()}: ${wrap(a.items.join(', '), '    ')}`);
+    for (const a of g.groups) {
+      const key = `  ${a.area.toLowerCase()}: `;
+      out.push(key + wrap(a.items.join(', '), '    ', key.length));
+    }
   }
 
   out.push(
@@ -71,7 +79,11 @@ export function resumeText(color: boolean) {
   );
 
   out.push(cmd('ls certs/'));
-  for (const cr of credentials) out.push(`${cr.name} ${dim(`· ${cr.issuer} · ${cr.period}`)}`);
+  for (const cr of credentials) {
+    const tail = `· ${cr.issuer} · ${cr.period}`;
+    if (`${cr.name} ${tail}`.length <= W) out.push(`${cr.name} ${dim(tail)}`);
+    else out.push(cr.name, `  ${dim(tail)}`);
+  }
 
   out.push(
     cmd('cat links'),
@@ -83,7 +95,8 @@ export function resumeText(color: boolean) {
 
   out.push(
     '',
-    dim(`# served from my homelab: Cloudflare → Tunnel → Caddy. release ${build.sha}, built ${build.builtAt.slice(0, 16).replace('T', ' ')} UTC`),
+    dim('# served from my homelab: Cloudflare → Tunnel → Caddy'),
+    dim(`# release ${build.sha}, built ${build.builtAt.slice(0, 16).replace('T', ' ')} UTC`),
     `${green('✓')} hiring? ${bold(`mail ${person.email}`)}`,
     '',
   );

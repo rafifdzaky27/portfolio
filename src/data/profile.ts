@@ -25,7 +25,7 @@ export const person = {
 
 export { careerStart, devopsStart, monthsSince, formatDuration } from './time';
 
-export type Context = 'professional' | 'freelance' | 'internship' | 'teaching';
+export type Context = 'professional' | 'intern-then-dev' | 'internship' | 'teaching';
 
 export interface Role {
   title: string;
@@ -37,6 +37,7 @@ export interface Role {
   link?: { href: string; label: string };
 }
 
+// Wording follows the CV of 5 Dec 2026.
 export const experience: Role[] = [
   {
     title: 'DevOps Engineer',
@@ -45,23 +46,24 @@ export const experience: Role[] = [
     period: 'Jan 2026 – now',
     context: 'professional',
     points: [
-      'Moved every one of 20+ production services off SSH-and-git-pull releases onto GitHub Actions pipelines. About 60% deploy fully automatically; production releases for the rest are dispatched and confirmed by me through the same pipeline.',
-      'Under 2% of production deploy runs failed on core services, measured from GitHub Actions run history.',
-      'Provision, scale and harden the Linode VPS fleet; manage domains, DNS and SSL certificates, access and IAM, secrets, backups and databases.',
-      'Built Prometheus, Grafana and Uptime Kuma monitoring for CPU, memory, disk and availability, and handle incidents when it goes red.',
-      'Wrote the deployment SOPs and workflow docs developers release with.',
+      'Migrated 20+ production services from manual SSH deployments to standardized GitHub Actions pipelines, used by 7 engineers for 1,500+ production deploys in 2026 at a 1.5% steady-state failure rate and a 10-minute median recovery.',
+      'Built a versioned, test-covered deployment platform for Next.js, Laravel and Docker apps: health-gated blue/green, rollback in under a minute, pre-deploy database dumps and deploy notifications.',
+      'Secured the delivery pipeline with image scanning (Trivy), full-history secret scanning (gitleaks), SBOMs, approval-gated production deploys, and a least-privilege forced-command SSH agent with no production secrets in CI.',
+      'Implemented central observability with Prometheus, Alertmanager, Loki and Grafana: Grafana Alloy agents across the server fleet, blackbox probes, and alerts routed by app and severity to Telegram, with alert rules unit-tested (promtool) in CI.',
+      'Found and fixed a pipeline bug that reported failed deploys as green, then audited 95 past runs for hidden failures.',
+      'Administered 20+ Linode VPS instances and PostgreSQL/MySQL databases: Linux, Docker, Nginx/CloudPanel, DNS/SSL, SSH hardening, firewalls, secrets, role-based access, backups and restores.',
+      'Wrote runbooks and SOPs for self-service releases, and AGENTS.md guardrails for AI coding agents (Claude Code, Codex).',
     ],
     link: { href: '/work/ci-cd', label: 'CI/CD case study' },
   },
   {
-    title: 'Full-stack Developer (Freelance)',
+    title: 'Full-stack Developer',
     org: 'PT Pengembang Sistem Manajemen',
     place: 'Jakarta',
-    period: 'Feb – Jun 2025',
-    context: 'freelance',
+    period: 'Jan – Jun 2025',
+    context: 'intern-then-dev',
     points: [
-      'Refactored the checkout flow in React.js and Node.js, moving participant data entry to the end to shorten the path to payment.',
-      'Rebuilt the homepage hero to pull promotional content from upcoming training dates automatically, and built a keyword-driven broadcast funnel.',
+      'Refactored the checkout flow and rebuilt the company homepage with React.js and Node.js, shortening the path to payment and eliminating recurring manual content updates.',
     ],
   },
   {
@@ -71,8 +73,7 @@ export const experience: Role[] = [
     period: 'Jun – Aug 2025',
     context: 'internship',
     points: [
-      'Engineered and deployed 5+ backend microservices for the AGW platform during its move to a service-oriented architecture.',
-      'Resolved 25+ critical bugs, and built frontend components that digitized paper-based approval and documentation workflows.',
+      "Developed 5+ backend microservices for the AGW platform's service-oriented migration and resolved 25+ critical bugs.",
     ],
   },
   {
@@ -82,30 +83,19 @@ export const experience: Role[] = [
     period: 'Feb – Jun 2025',
     context: 'teaching',
     points: [
-      'Co-authored a Laravel module (MVC, databases, APIs) delivered to 400+ students.',
-      'Ran the LMS practicum portal: 30+ materials and assignments, about 95% on time.',
-    ],
-  },
-  {
-    title: 'Full-stack Developer Intern',
-    org: 'PT Pengembang Sistem Manajemen',
-    place: 'Jakarta',
-    period: 'Jan – Feb 2025',
-    context: 'internship',
-    points: [
-      'Built a responsive lead-generation landing page and evaluated self-hosted LLMs (OpenAI, Ollama) on an Azure VPS for internal use.',
+      'Co-authored a Laravel module and managed the practicum LMS for 400+ students, publishing 30+ materials (95% on time).',
     ],
   },
 ];
 
 /** What the DevOps job covers, grouped for the About section and the ops case. */
 export const responsibilities = [
-  { area: 'Delivery', items: ['GitHub Actions CI/CD', 'production release approvals', 'deployment SOPs'] },
+  { area: 'Delivery', items: ['GitHub Actions CI/CD', 'blue/green deployment platform', 'approval-gated production deploys', 'runbooks & SOPs'] },
   { area: 'Servers', items: ['Linode VPS provisioning & setup', 'scaling & capacity', 'Docker', 'OS patching'] },
-  { area: 'Edge', items: ['domains & DNS', 'SSL/TLS certificates', 'Nginx / Apache / Caddy config'] },
-  { area: 'Access & security', items: ['IAM & SSH access', 'server hardening (firewall, fail2ban, SSH)', 'secrets & .env management'] },
-  { area: 'Data', items: ['PostgreSQL & MySQL administration', 'backups & restore'] },
-  { area: 'Operations', items: ['monitoring & alerting', 'incident response', 'logs, cron & queue workers', 'cost & capacity'] },
+  { area: 'Edge', items: ['domains & DNS', 'SSL/TLS certificates', 'Nginx / CloudPanel'] },
+  { area: 'Access & security', items: ['SSH hardening & forced commands', 'firewalls', 'secrets', 'role-based access'] },
+  { area: 'Data', items: ['PostgreSQL & MySQL/MariaDB administration', 'backups & restores'] },
+  { area: 'Operations', items: ['observability & alerting', 'incident response', 'logs, cron & queue workers'] },
 ];
 
 export const skills = {
@@ -113,11 +103,11 @@ export const skills = {
     label: 'Used at work',
     note: 'production, as part of the DevOps team',
     groups: [
-      { area: 'Delivery', items: ['GitHub Actions', 'pipeline templates', 'release SOPs'] },
-      { area: 'Infrastructure', items: ['Linux', 'Linode VPS', 'Docker', 'PHP-FPM', 'Supervisor'] },
-      { area: 'Edge & access', items: ['DNS', 'SSL/TLS', 'Nginx / Apache', 'IAM & SSH', 'firewalls'] },
-      { area: 'Observability', items: ['Prometheus', 'Grafana', 'Uptime Kuma'] },
-      { area: 'Data', items: ['PostgreSQL', 'MySQL', 'backups'] },
+      { area: 'Delivery', items: ['GitHub Actions (reusable workflows)', 'blue/green deploys', 'automatic rollback', 'GHCR', 'semantic versioning'] },
+      { area: 'Supply chain', items: ['Trivy', 'gitleaks', 'SBOM (Syft)', 'ShellCheck', 'forced-command SSH'] },
+      { area: 'Observability', items: ['Prometheus', 'Alertmanager', 'Loki', 'Grafana', 'Grafana Alloy', 'Blackbox Exporter', 'UptimeRobot'] },
+      { area: 'Infrastructure', items: ['Linux', 'Linode VPS', 'Docker Compose', 'Nginx / CloudPanel', 'PHP-FPM', 'Supervisor', 'PM2'] },
+      { area: 'Data', items: ['PostgreSQL', 'MySQL / MariaDB', 'Redis'] },
       { area: 'Application', items: ['Laravel', 'PHP', 'Node.js', 'React.js', 'Next.js'] },
     ],
   },
@@ -125,9 +115,10 @@ export const skills = {
     label: 'Built in my homelab',
     note: 'personal, single host, not production',
     groups: [
-      { area: 'Virtualization', items: ['Proxmox VE 9.x', 'Ubuntu VM templates'] },
-      { area: 'IaC / automation', items: ['Terraform (Proxmox provider)', 'Ansible from WSL'] },
-      { area: 'Network', items: ['AdGuard Home', 'Tailscale', 'Caddy'] },
+      { area: 'Virtualization', items: ['Proxmox VE (VMs, LXC)', 'Ubuntu templates', 'cloud-init'] },
+      { area: 'IaC / automation', items: ['Terraform', 'Ansible', 'Ansible Vault'] },
+      { area: 'Network', items: ['Tailscale', 'WireGuard', 'Cloudflare Tunnel', 'Caddy', 'AdGuard Home', 'Pi-hole'] },
+      { area: 'Security', items: ['LUKS', 'Proxmox firewalls'] },
       { area: 'Scripting', items: ['Bash', 'Python'] },
     ],
   },
@@ -135,9 +126,8 @@ export const skills = {
     label: 'Currently learning',
     note: 'direction, not experience',
     groups: [
-      { area: 'Orchestration', items: ['k3s / Kubernetes', 'GitOps (Argo CD)'] },
-      { area: 'Cloud', items: ['AWS / GCP fundamentals'] },
-      { area: 'Reliability', items: ['SRE practices', 'Loki', 'restore drills'] },
+      { area: 'Orchestration', items: ['Kubernetes / k3s', 'GitOps (Argo CD)'] },
+      { area: 'Cloud', items: ['AWS / GCP'] },
     ],
   },
 };
@@ -149,7 +139,7 @@ export const education = {
   gpa: '3.87 / 4.00',
   honours: 'Cum laude',
   years: '2022 – 2026',
-  status: 'Degree requirements completed Aug 2026 · commencement Nov 2026',
+  status: 'Faculty of Industrial Engineering, Bandung',
 };
 
 export interface Credential {
@@ -190,7 +180,7 @@ export const credentials: Credential[] = [
     alt: 'ICICoS 2026 certificate awarding Rafif Dzaky Daniswara Best Presenter in Room 8, Semarang, 12–13 August 2026. Certificate number blurred.',
   },
   {
-    name: 'NetAcadRiders 2024 — Gold Certificate',
+    name: 'NetAcadRiders 2024, Gold Certificate',
     issuer: 'Cisco Networking Academy (APJC)',
     period: 'Mar 2024',
     detail: 'Gold Certificate in NetAcadRiders 2024, a Cisco Networking Academy competition for the Asia Pacific, Japan and China region.',

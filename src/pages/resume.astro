@@ -19,7 +19,7 @@ import { person } from '../data/profile';
       <div>
         <p class="kicker">Résumé · one page</p>
         <h1>{person.name}</h1>
-        <p class="meta">DevOps Engineer · one page · updated Aug 2026</p>
+        <p class="meta">DevOps Engineer · one page · updated Dec 2026</p>
       </div>
       <div class="rs-actions">
         <a class="btn btn--primary" href={person.resumePdf} download={person.resumeFile}>Download PDF</a>
@@ -47,83 +47,83 @@ import { person } from '../data/profile';
       <summary>Text version</summary>
       <div class="text-body">
         <h2>Rafif Dzaky Daniswara</h2>
-        <p>DevOps Engineer | CI/CD Automation & Infrastructure</p>
+        <p>DevOps Engineer | CI/CD, Observability &amp; Site Reliability</p>
         <p>
           Bogor, West Java · <a href={person.phoneHref}>{person.phone}</a> · <a href={`mailto:${person.email}`}>{person.email}</a> ·
-          <a href={person.linkedin}>linkedin.com/in/rafifdzaky</a> · <a href={person.github}>github.com/rafifdzaky27</a>
+          <a href={person.linkedin}>linkedin.com/in/rafifdzaky</a> · <a href={person.github}>github.com/rafifdzaky27</a> ·
+          <a href="https://rafifdzaky.com">rafifdzaky.com</a>
         </p>
+
+        <h3>Summary</h3>
         <p>
-          Information Systems graduate with hands-on experience in software development, systems analysis, IT governance,
-          and technology operations. Contributed to the digitization of IT governance workflows at bank bjb and the delivery,
-          reliability, and monitoring of enterprise applications at PT. Pengembang Sistem Manajemen. Brings structured problem
-          solving, technical documentation, and cross-functional collaboration to digital transformation initiatives.
+          DevOps Engineer owning CI/CD, Linux servers and observability for 19 production services: built a versioned
+          blue/green deployment platform and raised monitoring coverage from 50% to 100%. Full-stack background in Node.js,
+          React and Laravel.
         </p>
 
         <h3>Professional experience</h3>
-        <h4>PT. Pengembang Sistem Manajemen, Jakarta · Jan 2025 – Present</h4>
+        <h4>PT. Pengembang Sistem Manajemen, Jakarta</h4>
         <p><strong>DevOps Engineer</strong> · Jan 2026 – Present</p>
         <ul>
-          <li>Replaced a fully manual deployment process, in which every release required SSH access and a manual git pull on the server, with automated CI/CD pipelines now covering roughly 60 percent of more than 20 production services.</li>
-          <li>Maintained a production deployment failure rate below 2 percent across key services while the team shipped at high frequency.</li>
-          <li>Diagnosed pipeline instability during initial rollout through iterative debugging, then standardized workflow templates across every repository to stop the same failures recurring.</li>
-          <li>Provisioned and administered Linode VPS instances for more than 20 services, covering Linux server configuration, Docker containerization, and ongoing maintenance.</li>
-          <li>Built monitoring with Prometheus, Grafana, and Uptime Kuma covering CPU, memory, disk, and service availability, surfacing degradation before users reported it.</li>
-          <li>Authored deployment SOPs and workflow documentation, enabling developers to release independently instead of routing every deployment through one engineer.</li>
+          <li>Migrated 20+ production services from manual SSH deployments to standardized GitHub Actions pipelines, used by 7 engineers for 1,500+ production deploys in 2026 at a 1.5% steady-state failure rate and a 10-minute median recovery.</li>
+          <li>Built a versioned, test-covered deployment platform for Next.js, Laravel and Docker apps: health-gated blue/green, rollback in under a minute, pre-deploy database dumps and deploy notifications.</li>
+          <li>Secured the delivery pipeline with image scanning (Trivy), full-history secret scanning (gitleaks), SBOMs, approval-gated production deploys, and a least-privilege forced-command SSH agent with no production secrets in CI.</li>
+          <li>Implemented central observability with Prometheus, Alertmanager, Loki and Grafana: Grafana Alloy agents across the server fleet, blackbox probes, and alerts routed by app and severity to Telegram, with alert rules unit-tested (promtool) in CI.</li>
+          <li>Found and fixed a pipeline bug that reported failed deploys as green, then audited 95 past runs for hidden failures.</li>
+          <li>Administered 20+ Linode VPS instances and PostgreSQL/MySQL databases: Linux, Docker, Nginx/CloudPanel, DNS/SSL, SSH hardening, firewalls, secrets, role-based access, backups and restores.</li>
+          <li>Wrote runbooks and SOPs for self-service releases, and AGENTS.md guardrails for AI coding agents (Claude Code, Codex).</li>
         </ul>
-        <p><strong>Full-stack Developer</strong> · Feb 2025 – Jun 2025</p>
+        <p><strong>Full-stack Developer (Intern, then Developer)</strong> · Jan 2025 – Jun 2025</p>
         <ul>
-          <li>Refactored the checkout flow with React.js and Node.js, moving participant data entry to the end of the process to shorten the path to payment.</li>
-          <li>Rebuilt the company homepage with a dynamic hero section that pulled promotional content from upcoming training dates, removing recurring manual content updates.</li>
-          <li>Developed a keyword-driven automation funnel in Node.js and React.js that triggered content broadcasts based on user intent.</li>
-        </ul>
-        <p><strong>Full-stack Developer Intern</strong> · Jan 2025 – Feb 2025</p>
-        <ul>
-          <li>Built a responsive lead-generation landing page and evaluated self-hosted large language models from OpenAI and Ollama on a Microsoft Azure VPS for internal product use.</li>
+          <li>Refactored the checkout flow and rebuilt the company homepage with React.js and Node.js, shortening the path to payment and eliminating recurring manual content updates.</li>
         </ul>
 
         <h4>bank bjb, Bandung · Jun 2025 – Aug 2025</h4>
         <p><strong>Software Developer Intern, IT Architecture and Governance Division</strong></p>
         <ul>
-          <li>Engineered and deployed more than 5 backend microservices for the AGW platform as part of its migration to a service-oriented architecture.</li>
-          <li>Identified and resolved more than 25 critical bugs in the existing codebase, improving platform stability and response times.</li>
-          <li>Developed frontend components that simplified data submission and review for the IT Architecture and Governance team.</li>
-          <li>Digitized manual approval and documentation workflows, replacing paper-based governance processes across the division.</li>
+          <li>Developed 5+ backend microservices for the AGW platform's service-oriented migration and resolved 25+ critical bugs.</li>
         </ul>
 
         <h4>Enterprise Application Development (EAD) Laboratory, Telkom University · Feb 2025 – Jun 2025</h4>
         <p><strong>Practicum Assistant, Web Application Development</strong></p>
         <ul>
-          <li>Co-authored a Laravel teaching module covering MVC architecture, database management, and API development, delivered to more than 400 students.</li>
-          <li>Administered the LMS practicum portal for more than 400 students, publishing over 30 materials and assignments at a 95 percent on-time delivery rate.</li>
+          <li>Co-authored a Laravel module and managed the practicum LMS for 400+ students, publishing 30+ materials (95% on time).</li>
+        </ul>
+
+        <h3>Projects (personal homelab)</h3>
+        <h4>Pit Wall On-Call · <a href="https://pitwall.rafifdzaky.com">pitwall.rafifdzaky.com</a> · SRE incident-response browser game</h4>
+        <ul>
+          <li>Built a CI/CD pipeline that runs linting, type checks, 700+ tests, and Playwright on every pull request, publishes SHA-tagged images to GHCR, and deploys over Tailscale with smoke tests and automatic rollback.</li>
+        </ul>
+        <h4>Homelab Infrastructure · Proxmox VE on Lenovo M920s</h4>
+        <ul>
+          <li>Provisioned Ubuntu VMs and unprivileged LXC containers with Terraform and Ansible, with secrets in Ansible Vault; secured access through Tailscale ACLs, Cloudflare Tunnel, and Caddy.</li>
+          <li>Run a Jellyfin media server with GPU passthrough (Intel Quick Sync), encrypted storage (LUKS, gocryptfs), egress firewall rules, and vzdump backups with verified restores.</li>
         </ul>
 
         <h3>Technical skills</h3>
         <ul>
-          <li><strong>CI/CD and Automation:</strong> GitHub Actions, pipeline design and standardization, automated deployment workflows, staging and production release management, deployment documentation and SOPs</li>
-          <li><strong>Infrastructure and Cloud:</strong> Linode, Linux server administration, VPS provisioning and configuration, Docker, environment configuration</li>
-          <li><strong>Monitoring and Observability:</strong> Prometheus, Grafana, Uptime Kuma, resource and uptime monitoring</li>
-          <li><strong>Backend:</strong> Node.js, Laravel, PHP, JavaScript, microservices architecture, REST API development</li>
-          <li><strong>Frontend:</strong> React.js, Next.js</li>
-          <li><strong>Databases and Tooling:</strong> MySQL, PostgreSQL, Git, GitHub</li>
+          <li><strong>CI/CD and Release:</strong> GitHub Actions (reusable workflows), Docker blue/green deploys, automatic rollback, GHCR, semantic versioning, Playwright, Bash</li>
+          <li><strong>Observability and SRE:</strong> Prometheus (PromQL), Alertmanager, Grafana, Loki (LogQL), Grafana Alloy, Blackbox Exporter, UptimeRobot; SLOs and error budgets, DORA metrics, incident response, runbooks</li>
+          <li><strong>Security and Networking:</strong> Trivy, gitleaks, SBOM, ShellCheck, least-privilege SSH (forced commands, sudoers), secrets management, Tailscale, WireGuard, Cloudflare Tunnel, LUKS</li>
+          <li><strong>Infrastructure as Code (homelab):</strong> Terraform, Ansible, Ansible Vault, Proxmox VE (VMs, LXC), cloud-init</li>
+          <li><strong>Linux and Runtime:</strong> Ubuntu, systemd, journalctl, tcpdump, GRUB recovery, kdump, sosreport; Docker Compose, Nginx, Caddy, CloudPanel, PHP-FPM, Supervisor, PM2, DNS/SSL</li>
+          <li><strong>Databases:</strong> PostgreSQL, MySQL/MariaDB, Redis; backups, restores, migrations, role-based access</li>
+          <li><strong>Development:</strong> Node.js, React.js, Next.js, Laravel, PHP, JavaScript, REST APIs, microservices, Git</li>
         </ul>
 
         <h3>Education</h3>
         <p>
           <strong>Bachelor of Information Systems, Telkom University</strong> · 2022 – 2026<br />
-          Faculty of Industrial Engineering, Bandung · GPA 3.87 / 4.00<br />
-          Degree requirements completed August 2026. Commencement ceremony November 2026.
+          Faculty of Industrial Engineering, Bandung · GPA 3.87 / 4.00, cum laude
         </p>
 
         <h3>Certifications and achievements</h3>
         <ul>
-          <li>System Analyst, Badan Nasional Sertifikasi Profesi (BNSP), valid November 2025 to November 2028</li>
-          <li>Junior Web Developer, Badan Nasional Sertifikasi Profesi (BNSP), valid June 2025 to June 2028</li>
-          <li>Best Presenter, The 9th International Conference on Informatics and Computational Sciences (ICICoS 2026), Universitas Diponegoro, August 2026. Presented quantitative research on digital point-of-sale adoption among MSMEs using UTAUT2 and PLS-SEM.</li>
-          <li>Gold Certificate, Cisco NetAcadRiders, 2024</li>
+          <li>BNSP System Analyst (2025 – 2028), BNSP Junior Web Developer (2025 – 2028), Cisco NetAcadRiders Gold (2024)</li>
+          <li>Best Presenter, ICICoS 2026, Universitas Diponegoro, for research on POS adoption among MSMEs (UTAUT2, PLS-SEM)</li>
+          <li>Languages: Bahasa Indonesia (native), English (professional working proficiency)</li>
         </ul>
-
-        <h3>Languages</h3>
-        <p>Bahasa Indonesia (native), English (professional working proficiency)</p>
       </div>
     </details>
   </Window>

@@ -11,26 +11,24 @@ import {
   experience,
   education,
   credentials,
-  careerStart,
   devopsStart,
   monthsSince,
   formatDuration,
 } from '../data/profile';
 
-const totalExp = formatDuration(monthsSince(careerStart));
 const devopsExp = formatDuration(monthsSince(devopsStart));
 
 const kind = {
   professional: 'Full-time',
-  freelance: 'Freelance',
+  'intern-then-dev': 'Intern, then dev',
   internship: 'Internship',
   teaching: 'Part-time',
 } as const;
 
 // Case studies, in the order set in each file's front matter.
 const blurb: Record<string, string> = {
-  'ci-cd': 'From SSH and git pull to GitHub Actions. About 60% deploy on merge, the rest wait for my approval, and under 2% of production runs failed.',
-  monitoring: 'Prometheus, Grafana and Uptime Kuma for the VPS fleet, and my routine when something breaks.',
+  'ci-cd': 'From SSH and git pull to GitHub Actions, then to a versioned blue/green platform. 1,500+ production deploys in 2026, 1.5% failed (steady-state).',
+  monitoring: 'Prometheus, Alertmanager, Loki and Grafana for 19 services: coverage from 50% to 100%, alerts that are unit-tested and routed to an owner.',
   'linux-ops': 'The Linode fleet: DNS, SSL, IAM, hardening, secrets, backups and databases, with written deployment SOPs.',
   'pit-wall-on-call': 'My on-call game, shipped by its own pipeline with smoke tests and an automatic rollback.',
 };
@@ -58,7 +56,7 @@ const files: FileRow[] = [
     points: r.points,
     link: r.link,
     icon: 'f-folder',
-    name: r.title.replace(/ \(Freelance\)$/, ''),
+    name: r.title,
     sub: `${r.org}${r.place ? `, ${r.place}` : ''}`,
     kind: kind[r.context],
     date: r.period,
@@ -84,7 +82,7 @@ const files: FileRow[] = [
     image: c.image,
     alt: c.alt,
     icon: c.name.startsWith('Best Presenter') || c.name.startsWith('NetAcad') ? 'f-award' : 'f-doc',
-    name: c.name.replace(/ — /g, ', '),
+    name: c.name,
     sub: c.issuer,
     kind: c.name.startsWith('Best Presenter') || c.name.startsWith('NetAcad') ? 'Award' : 'Certificate',
     date: c.period.split('–')[0].trim() || years(c.period),
@@ -136,9 +134,9 @@ const profileSchema = {
       </div>
       <div class="about-body">
         <p class="about-lede">
-          I moved every production service at PT PSM, 20+ of them, from SSH and <span class="mono">git pull</span> to
-          GitHub Actions. I also run the Linode VPS fleet, DNS, SSL, IAM, secrets, backups, databases and monitoring,
-          and I wrote the deployment SOPs our developers release with.
+          I own CI/CD, Linux servers and observability for 19 production services at PT PSM. I built a versioned
+          blue/green deployment platform that 7 engineers ship through, and raised monitoring coverage from 50% to 100%.
+          Before that, I moved 20+ services off manual SSH deploys.
         </p>
         <div class="actions">
           <a class="btn primary btn-lg" href={person.resumePdf} download={person.resumeFile}>
@@ -151,32 +149,32 @@ const profileSchema = {
         </div>
         <div class="stats">
           <div class="panel stat">
-            <div class="panel-h"><h2>Pipelines</h2><span class="tag ok">OK</span></div>
+            <div class="panel-h"><h2>Services migrated</h2><span class="tag ok">OK</span></div>
             <div class="panel-b">
               <p class="metric">20+<small>services</small></p>
               <div class="meter" aria-hidden="true"><i class="ok" style="width:100%"></i></div>
-              <p class="metric-foot">All production services on GitHub Actions</p>
+              <p class="metric-foot">Off manual SSH deploys, onto GitHub Actions</p>
             </div>
           </div>
           <div class="panel stat">
-            <div class="panel-h"><h2>Failed prod runs</h2><span class="tag ok">OK</span></div>
+            <div class="panel-h"><h2>Failed deploys</h2><span class="tag ok">OK</span></div>
             <div class="panel-b">
-              <p class="metric ok">&lt;2<small>%</small></p>
-              <div class="meter" aria-hidden="true"><i class="ok" style="width:2%"></i><u style="left:10%"></u></div>
-              <p class="metric-foot">Production deploy runs, core services</p>
+              <p class="metric ok">1.5<small>% steady-state</small></p>
+              <div class="meter" aria-hidden="true"><i class="ok" style="width:1.5%"></i></div>
+              <p class="metric-foot">Production, after each pipeline's first 7 days</p>
             </div>
           </div>
           <div class="panel stat">
-            <div class="panel-h"><h2>Auto deploy</h2><span class="tag info">Gated</span></div>
+            <div class="panel-h"><h2>Production deploys</h2><span class="tag info">2026</span></div>
             <div class="panel-b">
-              <p class="metric">~60<small>%</small></p>
-              <div class="meter" aria-hidden="true"><i style="width:60%"></i></div>
-              <p class="metric-foot">I approve production runs for the rest</p>
+              <p class="metric">1,500+</p>
+              <div class="meter" aria-hidden="true"><i style="width:100%"></i></div>
+              <p class="metric-foot">By 7 engineers, 10-minute median recovery</p>
             </div>
           </div>
         </div>
         <p class="exp-line meta">
-          <span data-exp="total">{totalExp}</span> of work since Jan 2025 · <span data-exp="devops">{devopsExp}</span> in DevOps
+          <span data-exp="devops">{devopsExp}</span> in DevOps
         </p>
       </div>
     </div>
@@ -187,25 +185,26 @@ const profileSchema = {
     <div class="mon-grid">
       <div class="panel full">
         <div class="panel-h wrap">
-          <h3>Release pipeline · every production service</h3>
+          <h3>Release path · deployment platform</h3>
           <ul class="map-legend">
-            <li><span class="legend-dot ok"></span><b class="ok">Auto</b> deploys on merge</li>
-            <li><span class="legend-dot warn"></span><b class="warn">Gate</b> I approve prod</li>
+            <li><span class="legend-dot warn"></span><b class="warn">Guard</b> manual start, main only, typed confirmation, allowlist</li>
+            <li><span class="legend-dot ok"></span><b class="ok">Healthy</b> new colour stays live</li>
           </ul>
         </div>
-        <div class="svc-map" data-edges="commit>build,build>test,test>package,package>auto:auto,package>gate:gate,auto>deploy:auto,gate>deploy:gate,deploy>verify">
+        <div class="svc-map" data-edges="pr>guard,guard>build,build>ship,ship>switch,switch>verify,verify>live:auto,verify>rollback:gate">
           <svg class="svc-edges" aria-hidden="true"></svg>
-          <ol class="svc-nodes pipe" aria-label="Release pipeline">
-            <li class="svc-node" data-id="commit"><span class="tag info svc-key">1</span><span class="svc-name">commit</span><span class="svc-sub"><span class="svc-health ok">OK</span><span class="svc-detail">merge to release</span></span></li>
-            <li class="svc-node" data-id="build"><span class="tag info svc-key">2</span><span class="svc-name">build</span><span class="svc-sub"><span class="svc-health ok">OK</span><span class="svc-detail">GitHub Actions</span></span></li>
-            <li class="svc-node" data-id="test"><span class="tag info svc-key">3</span><span class="svc-name">test</span><span class="svc-sub"><span class="svc-health ok">OK</span><span class="svc-detail">CI checks</span></span></li>
-            <li class="svc-node" data-id="package"><span class="tag info svc-key">4</span><span class="svc-name">package</span><span class="svc-sub"><span class="svc-health ok">OK</span><span class="svc-detail">one artifact</span></span></li>
-            <li class="svc-node" data-id="auto"><span class="svc-name">auto deploy</span><span class="svc-sub"><span class="svc-health ok">~60%</span><span class="svc-detail">of services</span></span></li>
-            <li class="svc-node" data-id="gate"><span class="svc-name">approval</span><span class="svc-sub"><span class="svc-health warn">Gate</span><span class="svc-detail">prod, by me</span></span></li>
-            <li class="svc-node selected" data-id="deploy"><span class="tag info svc-key">5</span><span class="svc-name">deploy</span><span class="svc-sub"><span class="svc-health ok">OK</span><span class="svc-detail">production</span></span></li>
-            <li class="svc-node" data-id="verify"><span class="tag info svc-key">6</span><span class="svc-name">verify</span><span class="svc-sub"><span class="svc-health ok">OK</span><span class="svc-detail">health check</span></span></li>
+          <ol class="svc-nodes pipe" aria-label="Production release path">
+            <li class="svc-node" data-id="pr"><span class="tag info svc-key">1</span><span class="svc-name">pull request</span><span class="svc-sub"><span class="svc-health ok">CI</span><span class="svc-detail">lint, tests, scans</span></span></li>
+            <li class="svc-node" data-id="guard"><span class="tag info svc-key">2</span><span class="svc-name">guarded run</span><span class="svc-sub"><span class="svc-health warn">Guard</span><span class="svc-detail">main only</span></span></li>
+            <li class="svc-node" data-id="build"><span class="tag info svc-key">3</span><span class="svc-name">build and scan</span><span class="svc-sub"><span class="svc-health ok">OK</span><span class="svc-detail">Trivy, SBOM</span></span></li>
+            <li class="svc-node" data-id="ship"><span class="tag info svc-key">4</span><span class="svc-name">ship</span><span class="svc-sub"><span class="svc-health ok">SSH</span><span class="svc-detail">forced command</span></span></li>
+            <li class="svc-node selected" data-id="switch"><span class="tag info svc-key">5</span><span class="svc-name">blue/green</span><span class="svc-sub"><span class="svc-health ok">OK</span><span class="svc-detail">health-gated</span></span></li>
+            <li class="svc-node" data-id="verify"><span class="tag info svc-key">6</span><span class="svc-name">verify</span><span class="svc-sub"><span class="svc-health ok">OK</span><span class="svc-detail">public smoke test</span></span></li>
+            <li class="svc-node" data-id="live"><span class="svc-name">live</span><span class="svc-sub"><span class="svc-health ok">Pass</span><span class="svc-detail">old colour drains</span></span></li>
+            <li class="svc-node" data-id="rollback"><span class="svc-name">rollback</span><span class="svc-sub"><span class="svc-health warn">Fail</span><span class="svc-detail">under 1 minute</span></span></li>
           </ol>
         </div>
+        <p class="map-note">Nine apps ship through the platform today; the rest still run older per-app pipelines and move over one at a time.</p>
       </div>
 
       <div class="panel span2">
@@ -230,8 +229,9 @@ const profileSchema = {
             <li><span class="k">Hosts</span><span>VPS fleet, DNS, SSL</span></li>
             <li><span class="k">Access</span><span>IAM, hardening, secrets</span></li>
             <li><span class="k">Data</span><span>Databases and backups</span></li>
-            <li><span class="k">Observe</span><span>Prometheus, Grafana, Uptime Kuma</span></li>
-            <li><span class="k">Process</span><span>Deployment SOPs</span></li>
+            <li><span class="k">Ship</span><span>Blue/green platform, GHCR</span></li>
+            <li><span class="k">Observe</span><span>Prometheus, Loki, Grafana, UptimeRobot</span></li>
+            <li><span class="k">Process</span><span>Runbooks, SOPs, change log</span></li>
           </ul>
         </div>
       </div>
@@ -495,11 +495,11 @@ const profileSchema = {
   .mon-grid .span2 { grid-column: 1 / span 2; }
   .mon-grid .full { grid-column: 1 / -1; }
   .pipe { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto auto; }
-  .pipe .svc-node { grid-row: 1 / 3; align-self: center; }
-  .pipe [data-id='auto'] { grid-column: 5; grid-row: 1; }
-  .pipe [data-id='gate'] { grid-column: 5; grid-row: 2; }
-  .pipe [data-id='deploy'] { grid-column: 6; }
-  .pipe [data-id='verify'] { grid-column: 7; }
+  .pipe .svc-node { grid-row: 1; align-self: center; }
+  .pipe [data-id='rollback'] { grid-column: 7; grid-row: 2; }
+  .map-note { padding: 0 var(--space-3) var(--space-3); color: var(--muted); font-size: var(--fs-sm); }
+  .pipe .svc-sub { flex-wrap: wrap; row-gap: 0; }
+  .pipe .svc-detail { overflow: visible; white-space: normal; }
   .alert { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-2); padding: 10px 0; border-bottom: 1px solid var(--border); text-decoration: none; }
   .alert:last-child { border-bottom: 0; }
   .alert-h { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
@@ -642,11 +642,11 @@ const profileSchema = {
     .map-legend { width: 100%; margin: 4px 0 0; }
     .panel-h.wrap { flex-wrap: wrap; }
     .pipe { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
-    .pipe [data-id='commit'],
+    .pipe [data-id='pr'],
+    .pipe [data-id='guard'],
     .pipe [data-id='build'],
-    .pipe [data-id='test'],
-    .pipe [data-id='package'],
-    .pipe [data-id='deploy'],
+    .pipe [data-id='ship'],
+    .pipe [data-id='switch'],
     .pipe [data-id='verify'] { grid-column: 1 / -1; justify-self: center; width: 70%; }
     :global(.home) :global(.naut) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
     :global(.home) :global(.notes.naut) { grid-template-rows: auto auto; }
@@ -676,12 +676,11 @@ const profileSchema = {
 </style>
 
 <script>
-  import { careerStart, devopsStart, monthsSince, formatDuration } from '../data/time';
+  import { devopsStart, monthsSince, formatDuration } from '../data/time';
   import { initServiceMaps } from '../scripts/svc-map';
   import { ago } from '../scripts/trace';
 
   const set = (sel: string, v: string) => document.querySelectorAll(sel).forEach((el) => (el.textContent = v));
-  set('[data-exp="total"]', formatDuration(monthsSince(careerStart)));
   set('[data-exp="devops"]', formatDuration(monthsSince(devopsStart)));
 
   initServiceMaps();
