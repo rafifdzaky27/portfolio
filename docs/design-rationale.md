@@ -2,8 +2,9 @@
 
 **Who visits:** recruiters and hiring managers for DevOps, SRE, platform and
 infrastructure roles. In under a minute they should see who Rafif is, the
-headline evidence (20+ services on GitHub Actions, <2% failed production
-runs, ~60% deployed automatically) and how to reach him.
+headline evidence (20+ services moved off manual SSH deploys, 1,500+
+production deploys in 2026 at a 1.5% steady-state failure rate, monitoring
+coverage from 50% to 100%) and how to reach him.
 
 **Idea:** the site uses the desktop from Pit Wall On-Call, the on-call game
 Rafif builds and runs. That desktop is called PitOS. Each section is an app
