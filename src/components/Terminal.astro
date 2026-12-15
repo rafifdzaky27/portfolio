@@ -350,7 +350,7 @@ const chips = ['help', 'tldr', 'whoami', 'neofetch', 'status', 'sudo hire rafif'
       },
     },
     postmortems: {
-      help: 'incidents from building this site',
+      help: 'incidents: this site, my homelab, work',
       run: () => {
         D.postmortems.forEach((p: { id: string; slug: string; sev: string; title: string }) =>
           print(dim(`${p.id} ${p.sev}  `), link(p.title, `/postmortems#${p.slug}`)),

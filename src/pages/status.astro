@@ -28,14 +28,16 @@ const feed = 'https://raw.githubusercontent.com/rafifdzaky27/portfolio/status/up
   <Window title="Monitoring · daily checks" id="checks" bodyClass="pad">
     <div class="comps" data-comps data-feed={feed}></div>
     <p class="how meta">
-      Checked by GitHub Actions, outside the homelab. The target is one check every 15 minutes, and the time of the last
-      check is shown above. A check passes when the page returns 200 and contains the expected text.
+      Checked by a scheduled GitHub Action, outside the homelab. GitHub runs scheduled jobs late on quiet repositories, so
+      in practice the check lands a few times a day, and a short outage can fall between two checks: the one on
+      15 December did (<a href="/postmortems#homelab-freeze">PM-006</a>). A check passes when the page returns 200 and
+      contains the expected text.
       <a href={feed} rel="noopener" target="_blank">Raw data</a> · <a href="/decisions#adr-006">why it works this way</a>
     </p>
   </Window>
 
   <Window title="Incident history" id="incidents" bodyClass="pad">
-    <p class="meta">Written up as postmortems. None of these reached public visitors; each one says why.</p>
+    <p class="meta">Written up as postmortems, newest first. Two were public outages of the homelab; each one says what visitors saw.</p>
     <ol class="inc">
       {
         postmortems.map((p) => (

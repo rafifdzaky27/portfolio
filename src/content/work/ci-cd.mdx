@@ -192,7 +192,7 @@ The first year ran on per-app pipelines (v1). Almost every step in them exists b
 |---|---|---|
 | Typed `DEPLOY` confirmation only | A speed bump: anyone who could run workflows could type it. | Branch check, typed confirmation and a deployer allowlist. |
 | Extracted over the live directory | A failing step could leave a half-updated app with no clean rollback. | The new release starts in the idle colour; nginx switches only after a health check. |
-| Several steps ended in `\|\| true` | Real failures, including the health check, were ignored. | Every workflow runs bash with `pipefail`, and a test checks it. |
+| Several steps ended in `\|\| true` | Real failures, including the health check, were ignored. | Every workflow runs bash with `pipefail`, and a test checks it ([PM-008](/postmortems#failed-deploys-showed-green)). |
 | A failed health check only failed the job | The broken release stayed live until someone stepped in. | A smoke test through the public edge; on failure, automatic rollback in under a minute. |
 | `ssh-keyscan` on every run | Trusted whichever host answered first. | A pinned host key and a forced-command agent; the CI key can do nothing else. |
 | Some pipelines deployed without tests | Build and deploy shared one job. | The same CI runs again on the exact commit being shipped. |
