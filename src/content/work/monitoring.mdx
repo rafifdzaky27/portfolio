@@ -1,16 +1,16 @@
 ---
-title: Monitoring and incident response for 20+ services
-kicker: Monitoring & incidents
-summary: Host and availability monitoring for 20+ services with Prometheus, Grafana and Uptime Kuma, and the routine I follow when something breaks.
+title: Observability for 19 services, from 50% to 100% coverage
+kicker: Observability & incidents
+summary: A central Prometheus, Alertmanager, Loki and Grafana stack for 19 production services, fed by Grafana Alloy agents and checked from outside. Coverage went from 50% to 100%, the alert rules are unit-tested, and every alert reaches an owner with a first step to check.
 order: 2
 context: Professional · PT Pengembang Sistem Manajemen
 period: Jan 2026 – present
-role: DevOps Engineer. I built and maintain the monitoring and investigate what it shows.
-stack: [Prometheus, Grafana, Uptime Kuma, Linux, Laravel, Supervisor, Horizon]
+role: DevOps Engineer. I built the observability stack, write and test the alert rules, and take the incidents.
+stack: [Prometheus, Alertmanager, Loki, Grafana, Grafana Alloy, Blackbox Exporter, UptimeRobot, Docker Compose, Telegram]
 glance:
-  - { k: Signals, v: 'CPU, memory, disk, service availability' }
-  - { k: Scope, v: 'Linode VPS hosts supporting 20+ services' }
-  - { k: Outcome, v: 'In some cases, degradation was spotted before users reported it' }
+  - { k: Coverage, v: '50% → 100%: 19 of 19 services, 4 Dec 2026' }
+  - { k: Alerts, v: '30 rules, unit-tested with promtool in CI' }
+  - { k: Agents, v: 'Grafana Alloy on 11 servers; no open ports' }
 ---
 
 import SignalFlow from '../../components/diagrams/SignalFlow.astro';
@@ -18,34 +18,60 @@ import Callout from '../../components/Callout.astro';
 
 ## Situation
 
-Twenty-plus services share a set of Linode VPS hosts. Without monitoring, a full disk, a leaking worker or a dead endpoint usually shows up first as a user complaint. I set up the monitoring, and I'm the one who reads it.
+Twenty-plus services share a set of Linode VPS hosts. Earlier in the year, about half of the services met the definition of "covered" below. For the rest, a full disk, a leaking worker or a stuck queue could show up first as a user complaint.
+
+## What runs now
 
 <SignalFlow />
 
-- **Prometheus + Grafana:** CPU, memory and disk on each VPS.
-- **Uptime Kuma:** scheduled availability checks, with history for each service.
+- **A central stack** in Docker Compose on its own VPS: Prometheus, Alertmanager, Loki, Grafana and Blackbox Exporter.
+- **Grafana Alloy on 11 servers** pushes metrics and logs over HTTPS, with one credential per server. The agents open no ports.
+- **Process state as metrics.** Containers, Supervisor programs, pm2 processes, PHP-FPM pools and schedulers are metrics, so "the worker stopped" is an alert, not a guess.
+- **From outside.** UptimeRobot has checked every production URL since 15 October 2026, and a dead man's switch outside the stack fires if the monitoring itself dies.
+
+## Coverage, and what "covered" means
+
+Coverage went from **50% to 100%: 19 of 19 services** on 4 December 2026. A service only counts as covered when it has all four:
+
+1. its logs and metrics in the central stack;
+2. its process state as metrics;
+3. a down or error alert with an owner;
+4. that alert seen firing once.
+
+## Alerts that reach a person
+
+- **30 alert rules**, unit-tested with `promtool` in CI.
+- **Routing is generated from a table**, never edited by hand.
+- **Telegram channels by purpose:** incidents page loudly, warnings arrive silently, and staging, infra and deploys each have their own.
+- **Every alert carries an app tag and a first step to check**, so the person who gets it knows where to start.
+
+## A test that found a false page
+
+In a planned test I stopped the metrics collector. The right alert fired. But the stale data also set off false "scheduler stopped" pages for apps that were fine.
+
+The fix: that rule now trusts only fresh data, and a "collector stale" alert suppresses the alerts that depend on it. A unit test keeps it that way. **Lesson: missing data is its own alert.**
 
 ## What usually breaks
 
 Most services are Laravel apps with background queues, so the same patterns repeat:
 
 - **Out-of-memory kills.** A PHP process or queue worker grows until the kernel or PHP stops it.
-- **Stuck queue workers.** Horizon or `queue:work` exits, hangs, or keeps running old code after a release. Availability checks stay green while jobs pile up.
+- **Stuck queue workers.** Horizon or `queue:work` exits, hangs, or keeps running old code after a release. Availability checks stay green while jobs pile up; process state as a metric catches it.
 - **Slow drift.** Disk and CPU creep up over days. I fix those on a weekday, before they become an outage.
 
 ## How I handle an incident
 
 1. **Stabilize.** Restart the stuck worker, roll back the bad config, free the disk. Users come first.
-2. **Narrow it down.** Whole host or one service? Then PHP-FPM and Supervisor status, then the app and worker logs around the time the signal changed.
+2. **Narrow it down.** Whole host or one service? Then process state, then the app and worker logs in Loki around the time the signal changed.
 3. **Confirm.** Watch the same graph or check return to normal.
 4. **Tell the team** what happened, what I changed and what still needs a follow-up.
-5. **Make it stick.** If the fix belongs in the pipeline or the server setup, it goes there. Several [pipeline guards](/work/ci-cd) started this way.
+5. **Make it stick.** If the fix belongs in the pipeline, the server setup or an alert rule, it goes there, with a test where one fits.
 
-## Result and limits
+## Limits
 
-- In some cases this caught degradation **before users reported it**. I don't have a measured lead time, so I don't give a number.
-- Dashboards and incident timelines stay private. Centralized logs (Loki) and structured alerting are next, on the [homelab roadmap](/homelab#roadmap).
+- Dashboards, alert texts and incident timelines stay private.
+- This is one central stack on one VPS. The dead man's switch covers its failure, but the stack itself is not redundant.
 
 <Callout kind="confidential">
-  <p>Service names, hostnames, dashboard screenshots and alert routing are left out.</p>
+  <p>Service names, hostnames, dashboard screenshots, channel ids and alert thresholds are left out.</p>
 </Callout>

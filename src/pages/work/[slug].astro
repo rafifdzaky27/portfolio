@@ -23,12 +23,12 @@ const d = entry.data;
 const index = String(d.order).padStart(2, '0');
 const seo = {
   'ci-cd': {
-    title: 'CI/CD pipelines for production services',
-    description: 'How Rafif Dzaky Daniswara moved 20+ production services to GitHub Actions pipelines with automated checks, release approvals and lessons from failures.',
+    title: 'CI/CD and a blue/green deployment platform',
+    description: 'How Rafif Dzaky Daniswara moved 20+ production services off manual SSH deploys and built a versioned blue/green deployment platform: 1,500+ production deploys in 2026, 1.5% steady-state failure rate.',
   },
   monitoring: {
-    title: 'Monitoring and incident response',
-    description: 'How Rafif monitors production services with Prometheus, Grafana and Uptime Kuma, then investigates incidents across Linux hosts and Laravel workers.',
+    title: 'Observability and incident response',
+    description: 'How Rafif raised monitoring coverage for 19 production services from 50% to 100% with Prometheus, Alertmanager, Loki, Grafana and unit-tested alert rules.',
   },
   'pit-wall-on-call': {
     title: 'Pit Wall On-Call: a game run like production',
@@ -36,7 +36,7 @@ const seo = {
   },
   'linux-ops': {
     title: 'Linux and VPS operations',
-    description: 'How Rafif provisions and operates Linode VPS infrastructure, including Linux, domains, TLS, access, backups, databases and service delivery.',
+    description: 'How Rafif provisions and operates Linode VPS infrastructure: Linux, DNS, TLS, access, backups, databases, and one-service-at-a-time cutovers to a new deployment platform.',
   },
 } as Record<string, { title: string; description: string }>;
 const pageSeo = seo[entry.id] ?? { title: d.kicker, description: d.summary };

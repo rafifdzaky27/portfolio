@@ -1,19 +1,25 @@
 ---
-// Before / v1 release flow, generalized from Rafif's description and his
-// real workflow YAML. Each lane is an ordered list so it reads correctly
+// Before / v1 / platform release flow, generalized from the real workflow
+// files. Each lane is an ordered list so it reads correctly
 // without the connector styling.
 const lanes = [
   {
-    label: 'Before',
+    label: 'Before 2026',
     tone: 'before',
     note: 'By hand, per service; steps varied by person.',
     steps: ['developer asks', 'operator with server access', 'SSH into VPS', 'git pull', 'remaining steps by hand'],
   },
   {
-    label: 'v1 · today',
+    label: 'v1 · per-app pipelines, 2026',
+    tone: 'mid',
+    note: 'Every service moved off manual SSH. Each app had its own workflow; a failed check could leave a half-updated app.',
+    steps: ['manual start', 'build + checks', 'package', 'copy over SSH', 'extract over the live app', 'health check'],
+  },
+  {
+    label: 'Platform · since Oct 2026',
     tone: 'now',
-    note: 'All 20+ services. ~60% trigger automatically; production runs are dispatched and confirmed by me.',
-    steps: ['trigger / dispatch', 'build + gates', 'package', 'copy over SSH', 'activate on server', 'health check'],
+    note: 'Versioned and tested; nine apps use it, the rest move over one at a time.',
+    steps: ['PR checks + scans', 'guarded run', 'build, scan, SBOM', 'forced-command agent', 'blue/green switch', 'smoke test or rollback'],
   },
 ];
 ---

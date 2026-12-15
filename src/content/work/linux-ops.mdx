@@ -1,16 +1,16 @@
 ---
 title: Running the Linode VPS fleet
 kicker: Infra operations
-summary: The infrastructure behind 20+ production services. I provision and scale the Linode VPS hosts and handle DNS, SSL, access, hardening, secrets, databases and backups.
+summary: The infrastructure behind 20+ production services. I provision and scale the Linode VPS hosts, handle DNS, SSL, access, hardening, secrets, databases and backups, and move services onto the new deployment platform one at a time.
 order: 3
 context: Professional · PT Pengembang Sistem Manajemen
 period: Jan 2026 – present
 role: DevOps Engineer. I provision and administer the infrastructure as part of the DevOps team.
-stack: [Linux, Linode, Docker, Nginx, Apache, Caddy, PHP-FPM, Supervisor, PostgreSQL, MySQL]
+stack: [Linux, Linode, Docker, Nginx, CloudPanel, PHP-FPM, Supervisor, PM2, PostgreSQL, MySQL/MariaDB]
 glance:
   - { k: Scope, v: 'Linode VPS infrastructure supporting 20+ services' }
   - { k: Covers, v: 'servers, edge, access, data, operations' }
-  - { k: Documentation, v: 'Deployment SOPs and workflow docs' }
+  - { k: Documentation, v: 'Runbooks, SOPs, a production change log, AGENTS.md guardrails' }
 ---
 
 import Callout from '../../components/Callout.astro';
@@ -26,14 +26,25 @@ The team's production services run on Linode VPS hosts. Someone has to create th
 | Layer | Work |
 |---|---|
 | Servers | New VPS from scratch (OS, users, PHP-FPM, Node, Docker). Resizing or splitting hosts based on the dashboards, and sizing plans to real usage to keep cost down. |
-| Edge | Domains and DNS records, SSL certificates and renewals, Nginx, Apache and Caddy virtual hosts. |
-| Access | SSH keys and permissions on servers and platform accounts, granted on joining and removed on leaving. Firewall rules, fail2ban, SSH config and OS patches. |
-| Secrets | Per-environment `.env` files and GitHub Actions secrets, kept out of repositories. |
-| Data | PostgreSQL and MySQL users and grants. Database dumps, server snapshots and restores. |
-| Processes | PHP-FPM pools, cron and the Laravel scheduler, queue workers and Horizon under Supervisor, log rotation. |
-| Docs | The deployment SOPs and workflow docs developers release with. |
+| Edge | Domains and DNS records, SSL certificates and renewals, Nginx and CloudPanel sites. |
+| Access | SSH keys and role-based access on servers and databases, granted on joining and removed on leaving. Firewalls, SSH hardening and OS patches. Deploys reach servers through a forced-command agent, so the CI key cannot open a shell. |
+| Secrets | Per-environment `.env` files kept on the servers and out of repositories. No production application secrets in CI. |
+| Data | PostgreSQL and MySQL/MariaDB users and grants. Database dumps, server snapshots and restores. Each app runs under its own Linux user. |
+| Processes | PHP-FPM pools, cron and the Laravel scheduler, queue workers and Horizon under Supervisor, pm2 for Node apps, log rotation. |
+| Docs | Runbooks and SOPs for self-service releases, a production change log, and `AGENTS.md` guardrails for AI coding agents (Claude Code, Codex). |
 
 </div>
+
+## Cutovers, one service at a time
+
+Moving a live service onto the [deployment platform](/work/ci-cd) changes how it is built, shipped and run. So each one moves alone, with:
+
+- a written runbook for that service;
+- a rehearsal before the real cutover;
+- a rollback path back to the old pipeline;
+- an entry in the production change log.
+
+Nine apps have moved so far. The rest still run their older pipelines until their turn.
 
 ## When a service is down
 
@@ -45,11 +56,11 @@ I work from the outside in:
 4. Config, secrets and cached settings correct?
 5. Can it reach the database and Redis?
 
-For incident handling, see the [monitoring case](/work/monitoring).
+For alerts and incident handling, see the [observability case](/work/monitoring).
 
 ## Limits
 
-This is VPS operations, not a high-availability or multi-region platform. AWS, GCP and Kubernetes are on my learning path, not in my work experience.
+This is VPS operations, not a high-availability or multi-region platform. AWS, GCP and Kubernetes are on my learning path, not in my work experience. A company-wide backup restore drill is planned but has not been run yet.
 
 <Callout kind="confidential">
   <p>OS versions, the service-to-host layout, access methods, provider accounts and backup schedules are left out.</p>

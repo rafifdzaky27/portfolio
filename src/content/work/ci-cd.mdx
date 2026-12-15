@@ -1,20 +1,21 @@
 ---
-title: Moving 20+ production services to GitHub Actions
-kicker: CI/CD modernization
-summary: 20+ Laravel production services moved from hand-run SSH sessions to GitHub Actions. About 60% deploy automatically. Production releases for the rest wait for my approval in the same pipeline. Below are the results, the sixteen failures that shaped the template, and what v1 still gets wrong.
+title: From manual SSH deploys to a versioned blue/green platform
+kicker: CI/CD and deployment platform
+summary: 20+ production services moved off manual SSH deploys onto GitHub Actions, then onto a versioned, tested blue/green deployment platform. In 2026, 7 engineers ran 1,500+ production deploys through these pipelines, with a 1.5% steady-state failure rate and a 10-minute median recovery.
 order: 1
 context: Professional · PT Pengembang Sistem Manajemen
 period: Jan 2026 – present
-role: DevOps Engineer. I built, debug and maintain the pipelines and approve every production run.
-stack: [GitHub Actions, Laravel, PHP-FPM, Vite, Pest, Supervisor, Horizon, Linode, SSH]
+role: DevOps Engineer. I built the pipelines and the deployment platform; 6 developers and I deploy through them.
+stack: [GitHub Actions, Docker, GHCR, Trivy, gitleaks, Syft, Nginx, Laravel, Next.js, Bash]
 glance:
-  - { k: Coverage, v: 'All 20+ production services release through GitHub Actions' }
-  - { k: Automation, v: '~60% deploy automatically; production runs are dispatched and confirmed by me' }
-  - { k: Failure rate, v: 'Under 2% of production deploy runs failed on core services (GitHub Actions run history)' }
+  - { k: Deploys, v: '1,581 production deploy runs, Jan – 5 Dec 2026, 28 repositories' }
+  - { k: Failure rate, v: '1.5% steady-state (4.4% including each pipeline’s first 7 days)' }
+  - { k: Recovery, v: 'Median 10 minutes from a failed deploy to the next good one; p75 20 minutes' }
+  - { k: Platform, v: '17 releases, v1.0.0 to v1.8.2; nine apps on it' }
 ---
 
 import ReleaseCompare from '../../components/diagrams/ReleaseCompare.astro';
-import PipelineV2 from '../../components/diagrams/PipelineV2.astro';
+import PlatformFlow from '../../components/diagrams/PlatformFlow.astro';
 import Callout from '../../components/Callout.astro';
 import Incident from '../../components/Incident.astro';
 
@@ -24,37 +25,47 @@ Releasing a service meant someone with server access opened SSH, ran `git pull`,
 
 ## My role
 
-I built the pipelines, debugged them, standardized the shared workflow templates and wrote the release SOPs.
+I moved every service onto GitHub Actions, then built a deployment platform to replace the per-app pipelines. I wrote the runbooks and SOPs that let developers release on their own. Six developers and I start production deploys; I ran about 62% of them.
 
 ## Results
 
-- **All 20+ production services** release through GitHub Actions. Nobody logs into a server to deploy anymore.
-- **About 60% deploy automatically** on merge. For the rest, I start the production run (`workflow_dispatch`) and confirm it. Same pipeline, same checks; the only manual part is the decision to go.
-- **Under 2% of production deploy runs failed** on core services, measured from GitHub Actions run history.
-- Release steps are written down, in the workflow and in the SOP, instead of living in one person's head.
+<div class="table-scroll">
 
-## What the pipeline does today (v1)
+| Number | What it measures |
+|---|---|
+| **20+ services** | Every service moved off manual SSH deploys during 2026. |
+| **1,500+ production deploys** | 1,581 production deploy runs across 28 repositories, Jan to 5 Dec 2026, from the GitHub Actions history. |
+| **1.5% failed, steady-state** | Leaves out each pipeline's first 7 days, when it was still being fixed. Including them, the rate is 4.4%. |
+| **10-minute median recovery** | Time from a failed deploy to the next successful deploy of the same app. The 75th percentile is 20 minutes. |
+| **7 engineers** | Me plus 6 developers start deploys through these pipelines. |
+
+</div>
+
+Production deploys are approval-gated: every one starts by hand, only from `main`, with a typed confirmation, by someone on an allowlist. Pushes to a staging branch deploy automatically.
 
 <ReleaseCompare />
 
-From the real workflow files, names and hosts removed. This combines the two most complete pipelines.
+## The deployment platform
 
-1. **Gate.** Production runs start from `workflow_dispatch` and stop at once unless the operator types a confirmation word. A concurrency group stops two production deploys from overlapping, and the workflow token is read-only.
-2. **Build.** PHP and Node.js 22 are set up. Composer and npm dependencies are installed with caching, and Vite builds the frontend assets.
-3. **Check.** Laravel Pint, Prettier, ESLint with zero warnings allowed, a TypeScript type check, and the Pest test suite.
-4. **Package.** Production-only Composer packages go into one release tarball, excluding `.git`, tests, `node_modules` and `.env`.
-5. **Deploy.** The package is copied to the VPS over SSH. On the server the pipeline:
-   - backs up the previous `vendor/` and built assets (keeping the last ten)
-   - stops the queue workers and Horizon, then extracts the release
-   - resets `storage/` and `bootstrap/cache` permissions
-   - rebuilds the config, route, view and event caches
-   - runs migrations
-   - reloads PHP-FPM and restarts the workers
-6. **Verify.** It primes the scheduler heartbeat and then calls the health endpoint. Anything other than HTTP 200 or 302 fails the run. The SSH key is deleted in an always-run step, and a summary (commit, branch, who deployed) is written to the run page.
+Since 15 October 2026, a separate platform has replaced the per-app pipelines for the apps that moved to it. It is a versioned template with its own tests, and each app keeps one config file.
 
-## Sixteen failures that shaped the template
+- **Versioned like software.** 17 tagged releases from v1.0.0 (15 Oct 2026) to v1.8.2 (9 Dec 2026), with semantic versioning, a changelog and architecture decision records.
+- **Tested.** 23 test suites, including an end-to-end run of two apps on one simulated VPS with probes that check for zero downtime.
+- **Three stacks.** Next.js; Laravel with queue workers or Horizon, the scheduler, Reverb and SSR; and any app with a Dockerfile.
+- **One file per app.** An app that edits a file the platform manages fails its own CI.
+- **Migrated one at a time.** Nine application repositories use it. The rest still run the older per-app pipelines and move over one at a time, each with a runbook, a rehearsal and a rollback path.
 
-Almost every step above exists because something broke without it. Each failure became a permanent step, so the fix no longer depends on someone remembering it.
+<PlatformFlow />
+
+A few rules hold everywhere:
+
+- Each app runs under its own Linux user.
+- A database dump is taken before every deploy; the last seven are kept.
+- A rollback restores code, not data. Migrations must stay backward compatible with the previous release, so schema changes are split across two deploys.
+
+## v1: sixteen failures that shaped the pipelines
+
+The first year ran on per-app pipelines (v1). Almost every step in them exists because something broke without it. Each failure became a permanent step, so the fix no longer depends on someone remembering it. Most of them carried over into the platform.
 
 <details class="fold">
 <summary>Before it ships · 7 failures</summary>
@@ -173,66 +184,21 @@ Almost every step above exists because something broke without it. Each failure 
 
 **How I narrow a failed run down:** first the failing step in the Actions log. Then, on the server, `laravel.log` and the worker status in Supervisor/Horizon. After that, file ownership on `storage/` and `bootstrap/cache`. Finally memory, on the Grafana dashboard and in the system logs.
 
-## What v1 still gets wrong
-
-Known problems in v1:
+## What v1 got wrong, and what the platform does now
 
 <div class="table-scroll">
 
-| v1 behaviour | Why it matters |
-|---|---|
-| Typed `DEPLOY` confirmation | A speed bump, not access control: anyone who can run workflows can type it. |
-| Extracts over the live directory | A failing step can leave a half-updated app, and there's no clean rollback. |
-| Several steps end in `\|\| true` | Real failures, including the app's own health check, get silently ignored. |
-| Failed health check only fails the job | The broken release stays live until someone steps in. |
-| `ssh-keyscan` on every run | Trusts whichever host answers first. |
-| Some pipelines deploy without tests | Build and deploy share one job, so nothing forces the tests to run first. |
+| v1 | Why it mattered | Platform |
+|---|---|---|
+| Typed `DEPLOY` confirmation only | A speed bump: anyone who could run workflows could type it. | Branch check, typed confirmation and a deployer allowlist. |
+| Extracted over the live directory | A failing step could leave a half-updated app with no clean rollback. | The new release starts in the idle colour; nginx switches only after a health check. |
+| Several steps ended in `\|\| true` | Real failures, including the health check, were ignored. | Every workflow runs bash with `pipefail`, and a test checks it. |
+| A failed health check only failed the job | The broken release stayed live until someone stepped in. | A smoke test through the public edge; on failure, automatic rollback in under a minute. |
+| `ssh-keyscan` on every run | Trusted whichever host answered first. | A pinned host key and a forced-command agent; the CI key can do nothing else. |
+| Some pipelines deployed without tests | Build and deploy shared one job. | The same CI runs again on the exact commit being shipped. |
 
 </div>
 
-## Next iteration: v2 template
-
-<Callout kind="draft" title="Written, not yet running in production">
-  <p>v2 is a drafted template. I'll prove it in my homelab first (roadmap P06 and P11), then move one real service onto it. Everything below is design.</p>
-</Callout>
-
-<PipelineV2 />
-
-- **Real approval.** A GitHub Environment with a required reviewer replaces the typed word. The deploy secrets are scoped to that environment, so they don't exist for the job until someone approves.
-- **Ship only what CI tested.** One reusable CI workflow runs on every pull request, testing against PostgreSQL rather than SQLite. The deploy calls that workflow and ships its artifact.
-- **Release directories and an atomic switch.** Each deploy goes to `releases/<id>`, and `current` flips with a single rename. If the health check fails, `current` is pointed back at the previous release automatically.
-- **Fail loudly.** `set -Eeuo pipefail` replaces `|| true`, and the host key is pinned. `sudo` is limited to a single `systemctl reload`.
-
-<details class="fold">
-<summary>Deploy script excerpt</summary>
-
-```bash
-# remote-deploy.sh (excerpt): one rename, no half-deployed state
-ln -sfn "$new" "$APP_ROOT/.current.tmp"
-mv -Tf "$APP_ROOT/.current.tmp" "$CURRENT"
-
-# from here on, any failure puts the previous release back
-trap 'switch_to "$previous"; reload_runtime || true' ERR
-reload_runtime
-trap - ERR
-```
-
-</details>
-
-<details class="fold">
-<summary>The containerized variant</summary>
-
-
-For services that run in Docker, the same shape uses an image instead of a directory:
-
-- A multi-stage `Dockerfile` separates Composer dependencies, the Vite asset build and the runtime. PHP-FPM runs as a non-root user, and an unprivileged nginx image serves `public/`.
-- One app image runs PHP-FPM, the queue worker (or Horizon) and the scheduler. Docker's restart policy does the job Supervisor does on a plain VPS.
-- Images are tagged with the commit SHA, scanned with Trivy before they're pushed, and pulled from GitHub's container registry. `docker compose up --wait` blocks until healthchecks pass, and rolling back means starting the previous tag.
-
-</details>
-
-**Known limit, in both variants:** rolling back restores the code, not the database. Migrations have to stay backward compatible with the previous release, so schema changes are split across two deploys.
-
 <Callout kind="confidential">
-  <p>Repository names, hosts, deploy paths and secrets are left out. The v1 steps above are taken from the real workflow files; I can walk through a sanitized copy in an interview.</p>
+  <p>The platform repository is private. Repository names, hosts, deploy paths and secrets are left out. I can walk through a sanitized copy in an interview.</p>
 </Callout>

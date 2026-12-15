@@ -19,7 +19,12 @@ import Callout from '../../components/Callout.astro';
 
 ## What it is
 
-You get paged, dig through monitoring, logs, deploys and chat, and fix the cause before the error budget runs out. Then you read a postmortem of your shift. The nine incidents come from real public postmortems: a leaking connection pool, a full disk, an expired certificate, a retry storm, replica lag and more.
+You get paged, dig through monitoring, logs, deploys and chat, and fix the cause before the error budget runs out. Then you read a postmortem of your shift. The nine incidents, 19 variants between them, come from real public postmortems: a leaking connection pool, a full disk, an expired certificate, a retry storm, replica lag and more.
+
+- **A daily incident.** Every UTC day has one incident, the same for everyone. Your first attempt ranks on the day's board; anything after it is practice.
+- **Leaderboards.** A daily board and a practice board, both scored by the server's replay, not by the browser.
+- **Fair by test.** One harness holds every variant to the same rules: solvable in six steps, not from Monitoring alone, and no alert or log line names the fix.
+- **A guided first shift** for people who have never been on call.
 
 <figure>
   <Image src={pitwall.cafe} alt="The café scene at the start of a shift in Jakarta: a laptop showing a 504 Gateway Timeout page, a phone on the table with a page, street shops outside the window" widths={[720, 1200, 1440]} sizes="(min-width: 60rem) 48rem, 100vw" />
@@ -61,7 +66,7 @@ I merged a release whose readiness check always failed, with the hypotheses writ
 Only the API and web containers were recreated. Postgres kept running. The revert went out as a normal pull request and deployed green.
 
 <Callout kind="note">
-At work I still approve production releases by hand for about 40% of services. A drill like this is the evidence a team needs to trust the automatic path.
+At work, production deploys start by hand and are approval-gated. The rollback after a failed smoke test is automatic, on both. A drill like this is the evidence a team needs to trust that automatic path.
 </Callout>
 
 ## Scores the browser can't fake
