@@ -336,7 +336,7 @@ export const adrs: Adr[] = [
       'GitHub can delay scheduled runs, so the resolution is coarse.',
       "Checks run from GitHub's network, not from Indonesia.",
     ],
-    alternatives: ['Uptime Kuma in the lab (useful for internal checks, blind to its own outage).', 'A paid external monitor.'],
+    alternatives: ['A monitor inside the lab (useful for internal checks, blind to its own outage).', 'A paid external monitor.'],
   },
 ];
 
