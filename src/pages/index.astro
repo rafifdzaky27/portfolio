@@ -31,6 +31,7 @@ const blurb: Record<string, string> = {
   monitoring: 'Prometheus, Alertmanager, Loki and Grafana for 19 services: coverage from 50% to 100%, alerts that are unit-tested and routed to an owner.',
   'linux-ops': 'The Linode fleet: DNS, SSL, IAM, hardening, secrets, backups and databases, with written deployment SOPs.',
   'pit-wall-on-call': 'My on-call game, shipped by its own pipeline with smoke tests and an automatic rollback.',
+  'warta-fajar': 'A morning newspaper that lays itself out at 05:30 from my homelab, and the six days it did not.',
 };
 const cases = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 

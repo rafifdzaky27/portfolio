@@ -1,0 +1,71 @@
+---
+title: Warta Fajar, a morning newspaper that lays itself out
+kicker: Warta Fajar
+summary: A personal morning newspaper, laid out like a vintage broadsheet and published from its own VM in my homelab. It collects the news at 04:00, checks the edition at 05:15 and publishes at 05:30 WIB. It is scheduled every day, but in the first half of December it missed six days, all for the same reason.
+order: 5
+context: Personal project · live at koran.rafifdzaky.com
+period: 2026 – present
+role: Sole author. I built the pipeline, the reader app and the VM it runs on.
+stack: [systemd timers, Claude, headless Chrome, React, Vite, TypeScript, PWA, Terraform, Ansible, nginx, Cloudflare Tunnel]
+glance:
+  - { k: Schedule, v: '04:00 collect · 05:15 prepare and check · 05:30 publish (WIB)' }
+  - { k: Output, v: 'A 300 × 405 mm PDF, page images and an archive entry' }
+  - { k: Track record, v: '9 editions for 1 – 15 Dec 2026; six days missed' }
+---
+
+import { Image } from 'astro:assets';
+import reader from '../../assets/wartafajar/reader.png';
+import archive from '../../assets/wartafajar/archive.png';
+import Callout from '../../components/Callout.astro';
+
+## What it is
+
+Every morning a newspaper appears at [koran.rafifdzaky.com](https://koran.rafifdzaky.com): one or two broadsheet pages, set in columns, with a masthead and an edition number. The paper is in Indonesian; the reader app around it is in English. It works as an installable app with Today, Archive, Zoom and Save PDF.
+
+<figure>
+  <Image src={reader} alt="The Warta Fajar reader app showing today's front page under the masthead, with Today, Archive, Zoom and Save PDF buttons. The newspaper text is blurred." widths={[720, 1280]} sizes="(min-width: 60rem) 48rem, 100vw" />
+  <figcaption>The reader app. The page text is blurred here; the live paper is readable.</figcaption>
+</figure>
+
+## How an edition is made
+
+Three systemd timers run the day, in WIB: **04:00** collect the news, **05:15** prepare and check the edition, **05:30** publish it.
+
+Along the way an edition goes through these steps:
+
+1. RSS feeds and official sources.
+2. Select the stories and merge the ones that cover the same event.
+3. Claude drafts the copy.
+4. Layout code measures every column and rejects anything that overflows.
+5. HTML, rendered by headless Chrome into a 300 × 405 mm PDF, page images and an archive entry.
+
+## Where it runs
+
+- **Its own VM**, created by Terraform and configured by Ansible, like the rest of [the homelab](/homelab).
+- **Served by nginx through a Cloudflare Tunnel**, so nothing at home listens on a public port.
+- **A sandboxed systemd service:** a read-only system and no new privileges.
+- **A lock**, so two runs can never overlap.
+- **No access from the publisher to the home network** except DNS.
+
+## Rules for the content
+
+- Nothing is printed without a source.
+- Only openly licensed photos, each one credited.
+- No AI images of real people or real events.
+
+## The honest limit: it did not publish every day
+
+It is scheduled every day, but the archive tells a different story: **9 editions for 1 – 15 December 2026.** It missed 8, 9 and 10 December and 12, 13 and 14 December.
+
+<figure>
+  <Image src={archive} alt="The Warta Fajar archive: a December 2026 calendar with editions on the 1st to 7th, the 11th and the 15th, and no edition on the 8th to 10th or the 12th to 14th. Headlines and page text are blurred." widths={[720, 1280]} sizes="(min-width: 60rem) 48rem, 100vw" />
+  <figcaption>The archive calendar. Circled days have an edition.</figcaption>
+</figure>
+
+Every missed day had the same cause: the Claude usage limit was used up, so no copy was drafted and nothing was published.
+
+The weak point was a dependency I did not treat as one: a quota that runs out. A daily job is only as daily as its least reliable dependency, and that dependency needs to be watched like any other.
+
+<Callout kind="confidential">
+  <p>The repository is private. Source lists, prompts and the VM's addresses are left out.</p>
+</Callout>
