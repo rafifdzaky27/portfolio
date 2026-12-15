@@ -3,7 +3,7 @@
 // All output is built with textContent, so nothing typed here is ever parsed as HTML.
 import { getCollection } from 'astro:content';
 import { person, experience, skills, education, credentials } from '../data/profile';
-import { careerStart, devopsStart } from '../data/time';
+import { devopsStart } from '../data/time';
 import { build } from '../data/build';
 import { postmortems, adrs } from '../data/ops';
 
@@ -23,9 +23,8 @@ const data = {
     resumePage: person.resumePage,
     resumePdf: person.resumePdf,
   },
-  careerStart,
   devopsStart,
-  sections: ['about', 'work', 'experience', 'homelab', 'research', 'ops', 'off-the-clock', 'contact'],
+  sections: ['about', 'work', 'pitwall', 'experience', 'homelab', 'notes', 'contact'],
   postmortems: postmortems.map((p) => ({ id: p.id, slug: p.slug, sev: p.sev, title: p.title })),
   adrs: adrs.map((a) => ({ id: a.id, title: a.title })),
   projects: work.map((w) => ({ slug: w.id, title: w.data.title, kicker: w.data.kicker })),
@@ -302,7 +301,6 @@ const chips = ['help', 'tldr', 'whoami', 'neofetch', 'status', 'sudo hire rafif'
     } else location.href = hash ? `/#${hash}` : '/';
   };
 
-  const career = () => formatDuration(monthsSince(D.careerStart));
   const devops = () => formatDuration(monthsSince(D.devopsStart));
 
   /* ---------- commands ---------- */
@@ -319,8 +317,8 @@ const chips = ['help', 'tldr', 'whoami', 'neofetch', 'status', 'sudo hire rafif'
       help: 'who runs this site',
       run: () => {
         print(bold(D.person.name), ' · ', D.person.role, ' @ ', D.person.employer);
-        print(dim(`${D.person.location} · ${career()} in software, ${devops()} in DevOps`));
-        print('CI/CD, Linux & VPS ops, DNS & SSL, access, monitoring and incidents for 20+ production services.');
+        print(dim(`${D.person.location} · ${devops()} in DevOps`));
+        print('CI/CD, Linux servers and observability for 19 production services, shipped through a versioned blue/green deployment platform.');
       },
     },
     tldr: {
@@ -367,8 +365,8 @@ const chips = ['help', 'tldr', 'whoami', 'neofetch', 'status', 'sudo hire rafif'
       help: 'how long I have been at it',
       run: () => {
         const t = new Date().toTimeString().slice(0, 8);
-        print(`${t} up ${career()}, devops for ${devops()}, 20+ services, load average: 0.60 0.98 1.00`);
-        print(dim('(0.60 = the share of services that deploy automatically. 0.98 = on-time. 1.00 = coffee.)'));
+        print(`${t} up ${devops()} in DevOps, 19 production services, 1,500+ production deploys in 2026`);
+        print(dim('(failed deploys: 1.5% steady-state, which leaves out each pipeline\'s first 7 days)'));
       },
     },
     ls: {
@@ -452,8 +450,8 @@ const chips = ['help', 'tldr', 'whoami', 'neofetch', 'status', 'sudo hire rafif'
           [teal('OS: '), 'Astro 7, static HTML'],
           [teal('Host: '), 'homelab VM, behind Cloudflare Tunnel'],
           [teal('Web server: '), 'Caddy (localhost only)'],
-          [teal('Uptime: '), `${career()} (DevOps ${devops()})`],
-          [teal('Packages: '), '20+ production services'],
+          [teal('Uptime: '), `${devops()} in DevOps`],
+          [teal('Packages: '), '19 production services'],
           [teal('Shell: '), 'this one'],
           [teal('Release: '), link(D.build.sha, D.build.commitUrl)],
         ];

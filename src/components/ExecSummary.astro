@@ -1,14 +1,20 @@
 ---
 // One screen for a busy CEO or CTO. Opened by any [data-exec-open] button.
-import { person, careerStart, devopsStart, monthsSince, formatDuration } from '../data/profile';
+import { person } from '../data/profile';
 
 const numbers = [
-  { v: '20+', k: 'production services', d: 'all released through GitHub Actions' },
-  { v: '~60%', k: 'deploy automatically', d: 'production waits for my approval' },
-  { v: '<2%', k: 'failed prod deploys', d: 'core services, from Actions history' },
-  { v: formatDuration(monthsSince(devopsStart)), k: 'in DevOps', d: `${formatDuration(monthsSince(careerStart))} in software overall` },
+  { v: '1,500+', k: 'production deploys in 2026', d: 'by 7 engineers, through pipelines I built' },
+  { v: '1.5%', k: 'failed deploys, steady-state', d: "after each pipeline's first 7 days (4.4% including them)" },
+  { v: '10 min', k: 'median recovery', d: 'failed deploy to the next good one; p75 is 20 min' },
+  { v: '50 → 100%', k: 'monitoring coverage', d: '19 of 19 services, Dec 2026' },
 ];
-const owns = ['CI/CD and release approvals', 'Linode VPS fleet: setup, scaling, hardening', 'Domains, DNS and SSL', 'Access, IAM and secrets', 'Monitoring and incident response'];
+const owns = [
+  'CI/CD and a versioned blue/green deployment platform',
+  'Observability: metrics, logs, alerts, on-call routing',
+  'Linode VPS fleet: setup, hardening, databases, backups',
+  'DNS, SSL, access and secrets',
+  'Runbooks, SOPs and incident response',
+];
 const proof = [
   { href: '/postmortems', t: 'Postmortems', d: 'how I handle things going wrong' },
   { href: '/decisions', t: 'Decisions', d: 'trade-offs, written down' },
@@ -25,8 +31,8 @@ const proof = [
     </header>
     <h2 id="exec-t">{person.name}, {person.role}</h2>
     <p class="ex-line">
-      I own everything after the merge for {person.employerShort}'s 20+ production services: the pipelines that ship them,
-      the servers they run on, and the monitoring that tells me when something drifts.
+      I own CI/CD, Linux servers and observability for {person.employerShort}'s 19 production services: the platform that
+      ships them, the servers they run on, and the alerts that tell me when something breaks.
     </p>
 
     <ul class="ex-nums">
