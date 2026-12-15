@@ -1,8 +1,10 @@
-// The "operating manual": postmortems, architecture decisions, a 90-day plan and
-// the cost of running this site. Every postmortem is an incident that really
-// happened while building the site (Sep 2026). Keep them that way.
+// The "operating manual": postmortems, architecture decisions and a 90-day plan.
+// Every postmortem is an incident that really happened: on this site, in my
+// homelab, or at work (anonymised). Keep them that way. Times not recorded are
+// written as "not recorded", never guessed.
 
-export type Sev = 'SEV-3' | 'SEV-4';
+/** SEV-2: a real public outage. SEV-3: degraded, or a near miss with real risk. SEV-4: minor. */
+export type Sev = 'SEV-2' | 'SEV-3' | 'SEV-4';
 
 export interface Postmortem {
   id: string;
@@ -19,9 +21,100 @@ export interface Postmortem {
   wentWell: string;
   lesson: string;
   actions: { done: boolean; text: string }[];
+  /** Optional minimal, generic code sample. Never real work code. */
+  snippet?: { caption: string; code: string };
 }
 
-export const postmortems: Postmortem[] = [
+const allPostmortems: Postmortem[] = [
+  {
+    id: 'PM-006',
+    slug: 'homelab-freeze',
+    title: 'The homelab froze and took this site with it',
+    date: '2026-12-15',
+    sev: 'SEV-2',
+    kind: 'public outage · homelab',
+    impact:
+      "rafifdzaky.com, Pit Wall On-Call and openGym returned Cloudflare 530 (error 1033, tunnel down). Devices that used the lab's DNS over Tailscale also lost name resolution.",
+    detection: 'An UptimeRobot alert. The exact start and end of the outage were not recorded.',
+    timeline: [
+      { t: '05:50 WIB', e: "The host's journal stops, with no error before it." },
+      { t: '07:35 WIB', e: 'Tailscale shows every node of the lab offline since this time.' },
+      { t: 'Diagnosis', e: 'The host still answered ping. SSH and the Proxmox admin UI accepted TCP connections but never replied. The VMs were silent.' },
+      { t: 'Fix', e: 'Hard power cycle. Every guest started by itself, and the disk health checks were clean.' },
+      { t: '09:25 WIB', e: 'The site answers again.' },
+    ],
+    rootCause:
+      'Unknown. Nothing was logged before the freeze, so I cannot say why the host stopped. I would rather write that than guess.',
+    fix: 'A hard power cycle restored everything. No data loss was found.',
+    wentWell: 'Auto-start brought every guest back without help, and no data was lost.',
+    lesson:
+      "Answering ping is not being alive. A resolver inside the lab makes the lab a dependency of every client that uses it. And this site's own status check runs too rarely to catch an outage like this.",
+    actions: [
+      { done: false, text: 'A hardware watchdog, so a frozen host reboots itself.' },
+      { done: false, text: 'A DNS fallback for clients, so a lab outage does not take name resolution with it.' },
+      { done: false, text: 'A status check that runs on a reliable schedule.' },
+    ],
+  },
+  {
+    id: 'PM-008',
+    slug: 'failed-deploys-showed-green',
+    title: 'Failed deploys that showed green',
+    date: '2026-12-04',
+    sev: 'SEV-3',
+    kind: 'work · anonymised',
+    impact:
+      'A staging deploy failed on the server, but GitHub Actions marked the run green. An audit found no production run with a hidden failure.',
+    detection: "The agent's error was right there in the log of a run marked green.",
+    timeline: [
+      { t: 'Deploy', e: 'The pre-deploy database dump timed out (the wrong database port), so the agent stopped before touching the app and reported the error.' },
+      { t: 'CI', e: 'The run still showed green.' },
+      { t: '+12 min', e: 'The staging deploy itself was corrected.' },
+      { t: 'Next day', e: 'A platform release made `shell: bash` the default in every workflow, with a test.' },
+      { t: 'Audit', e: 'I re-read the logs of 95 past green deploy runs across eight repositories. One hidden failure, the staging one; none in production.' },
+    ],
+    rootCause:
+      "The deploy step piped the SSH output into `tee` to keep a log. Without `pipefail`, a pipeline returns the exit code of its last command, so the step returned tee's success, not the deploy's failure.",
+    fix: '`shell: bash` as the default in every workflow; GitHub runs it with `pipefail`. A test keeps it that way.',
+    wentWell: 'The agent refused to change anything once the dump failed, so nothing was half-deployed.',
+    lesson:
+      "A metric built on CI status needs the CI status to be true. Judge a deploy by the agent's last line, not by the colour of the run.",
+    actions: [
+      { done: true, text: 'Make `shell: bash` (pipefail on) the default in every workflow, with a test.' },
+      { done: true, text: 'Audit past green runs for hidden failures (95 runs, eight repositories).' },
+    ],
+    snippet: {
+      caption: 'Generic example. Without pipefail the pipe reports tee, not the deploy.',
+      code: `# the step "passes" even when deploy fails
+deploy | tee deploy.log      # exit code: tee's (0)
+
+# what every workflow runs now
+set -o pipefail
+deploy | tee deploy.log      # exit code: deploy's`,
+    },
+  },
+  {
+    id: 'PM-007',
+    slug: 'power-cut-disk-check',
+    title: 'A power cut, and checking the disk before trusting it',
+    date: '2026-12-02',
+    sev: 'SEV-2',
+    kind: 'public outage · homelab',
+    impact:
+      'The host was off until the power came back, so this site and the lab apps were down. When the power went out was not recorded. After boot, an external media disk came back with an "unclean unmount" warning.',
+    detection: 'The power cut itself. The disk warning showed up after boot.',
+    timeline: [
+      { t: 'not recorded', e: 'Power goes out.' },
+      { t: '18:20 WIB', e: 'Power returns and the host boots. Every VM and container starts by itself.' },
+      { t: 'Check', e: 'The external exFAT media disk reports an unclean unmount. I stop the two containers that use it and unmount it.' },
+      { t: 'Repair', e: 'A read-only check comes back clean. A second offline pass clears the flag, and the boot area matches its backup.' },
+      { t: '18:37 WIB', e: 'The disk is mounted again, with no warning.' },
+    ],
+    rootCause: 'A power cut with no UPS. exFAT has no journal, so an interrupted write leaves the disk flagged as dirty.',
+    fix: 'Stop what uses the disk, check it read-only, clear the flag offline, then mount it again.',
+    wentWell: 'Everything came back on its own after boot, and the disk check came back clean.',
+    lesson: 'A service being up does not prove its disk is healthy. exFAT has no journal. Check read-only before repairing.',
+    actions: [{ done: false, text: 'A UPS for the host.' }],
+  },
   {
     id: 'PM-001',
     slug: 'resume-downloads',
@@ -148,6 +241,11 @@ export const postmortems: Postmortem[] = [
     actions: [{ done: true, text: 'Stop test servers by PID when a test finishes.' }],
   },
 ];
+
+/** Newest first; same-day incidents by id, highest first. */
+export const postmortems = [...allPostmortems].sort(
+  (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id),
+);
 
 export interface Adr {
   id: string;

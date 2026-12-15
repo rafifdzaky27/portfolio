@@ -3,27 +3,31 @@ import Base from '../layouts/Base.astro';
 import OpsNav from '../components/OpsNav.astro';
 import Window from '../components/os/Window.astro';
 import { postmortems } from '../data/ops';
+
+// Plain text with `code` spans: escape everything, then mark up the backticks.
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (t: string) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
 ---
 
 <Base
   title="Postmortems"
-  description="Blameless postmortems of real incidents from building and running Rafif Dzaky Daniswara's portfolio: impact, timeline, root cause and action items."
+  description="Blameless postmortems of real incidents on Rafif Dzaky Daniswara's site, his homelab and at work: impact, timeline, root cause and action items."
   current="notes"
 >
   <Window title="Files · ~/notes/postmortems" as="p" id="top" bodyClass="page-top">
     <OpsNav current="postmortems" />
-    <p class="kicker">Blameless · real incidents · Sep 2026</p>
-    <h1>Postmortems of this website</h1>
+    <p class="kicker">Blameless · real incidents · Sep – Dec 2026</p>
+    <h1>Postmortems: this site, my homelab, and one from work</h1>
     <p class="lede">
-      {postmortems.length} things that went wrong while I built and shipped this site. Each one has the impact, a timeline, the root
-      cause and what I changed.
+      {postmortems.length} things that went wrong, newest first. Each one has the impact, a timeline, the root cause (or
+      that it is unknown) and what I changed. The one from work is anonymised.
     </p>
     <ol class="toc">
       {
         postmortems.map((p) => (
           <li>
             <a href={`#${p.slug}`}>
-              <span class={`sev sev--${p.sev === 'SEV-3' ? '3' : '4'}`}>{p.sev}</span>
+              <span class={`sev sev--${p.sev.slice(-1)}`}>{p.sev}</span>
               <span class="toc-id">{p.id}</span>
               <span class="toc-t">{p.title}</span>
             </a>
@@ -38,7 +42,7 @@ import { postmortems } from '../data/ops';
         <Window title={`Incident · ${p.id}`} as="p" id={p.slug} class="pm" bodyClass="pad">
           <header class="pm-head">
             <p class="pm-meta">
-              <span class={`sev sev--${p.sev === 'SEV-3' ? '3' : '4'}`}>{p.sev}</span>
+              <span class={`sev sev--${p.sev.slice(-1)}`}>{p.sev}</span>
               <span>{p.id}</span>
               <span>{p.date}</span>
               <span>{p.kind}</span>
@@ -50,11 +54,11 @@ import { postmortems } from '../data/ops';
           <dl class="pm-facts">
             <div>
               <dt>Impact</dt>
-              <dd>{p.impact}</dd>
+              <dd set:html={md(p.impact)} />
             </div>
             <div>
               <dt>Detection</dt>
-              <dd>{p.detection}</dd>
+              <dd set:html={md(p.detection)} />
             </div>
           </dl>
 
@@ -63,7 +67,7 @@ import { postmortems } from '../data/ops';
             {p.timeline.map((s) => (
               <li>
                 <span class="tl-t">{s.t}</span>
-                <span>{s.e}</span>
+                <span set:html={md(s.e)} />
               </li>
             ))}
           </ol>
@@ -71,21 +75,28 @@ import { postmortems } from '../data/ops';
           <div class="pm-grid">
             <div>
               <h3>Root cause</h3>
-              <p>{p.rootCause}</p>
+              <p set:html={md(p.rootCause)} />
             </div>
             <div>
               <h3>Fix</h3>
-              <p>{p.fix}</p>
+              <p set:html={md(p.fix)} />
             </div>
             <div>
               <h3>What went well</h3>
-              <p>{p.wentWell}</p>
+              <p set:html={md(p.wentWell)} />
             </div>
             <div>
               <h3>Lesson</h3>
-              <p>{p.lesson}</p>
+              <p set:html={md(p.lesson)} />
             </div>
           </div>
+
+          {p.snippet && (
+            <figure class="pm-code">
+              <pre><code>{p.snippet.code}</code></pre>
+              <figcaption>{p.snippet.caption}</figcaption>
+            </figure>
+          )}
 
           <h3>Action items</h3>
           <ul class="actions">
@@ -93,7 +104,7 @@ import { postmortems } from '../data/ops';
               <li class={a.done ? 'is-done' : 'is-open'}>
                 <span aria-hidden="true">{a.done ? '✓' : '○'}</span>
                 <span class="visually-hidden">{a.done ? 'Done: ' : 'Open: '}</span>
-                {a.text}
+                <span set:html={md(a.text)} />
               </li>
             ))}
           </ul>
@@ -140,6 +151,11 @@ import { postmortems } from '../data/ops';
     font: 600 0.72rem / 1.2 var(--font-mono);
   }
 
+  .sev--2 {
+    background: var(--crit-soft);
+    color: var(--crit);
+  }
+
   .sev--3 {
     background: var(--warn-soft);
     color: var(--warn);
@@ -148,6 +164,35 @@ import { postmortems } from '../data/ops';
   .sev--4 {
     background: var(--accent-soft);
     color: var(--accent-deep);
+  }
+
+  .pm-code {
+    margin-top: var(--s-5);
+  }
+
+  .pm-code pre {
+    overflow-x: auto;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--sunken);
+    font: var(--fs-sm) / 1.6 var(--mono);
+  }
+
+  .pm-code figcaption {
+    margin-top: var(--s-2);
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+
+  :global(.pm) dd code,
+  :global(.pm) p code,
+  :global(.pm) li code,
+  .tl code {
+    padding: 0 0.3em;
+    border-radius: var(--radius-sm);
+    background: var(--sunken);
+    font: 0.92em var(--mono);
   }
 
   .pm-meta {
