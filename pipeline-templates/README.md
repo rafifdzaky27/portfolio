@@ -1,8 +1,12 @@
 # Laravel delivery templates (v2)
 
-The next iteration of the production pipelines I run for Laravel services.
-**Status: draft, not yet in production.** The plan is to prove it in my
-homelab (roadmap P06 + P11) before moving a real service onto it.
+> **Early draft, superseded.** These files were a first sketch of the next
+> pipeline. They never ran in production. Since October 2026 a separate,
+> versioned and tested deployment platform does this job at work; its
+> repository is private. This folder stays as a record of the design.
+
+A first sketch of the next iteration of the production pipelines I run for
+Laravel services.
 
 Two deploy targets share one CI workflow:
 

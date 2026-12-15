@@ -1,13 +1,15 @@
 ---
-// Monitoring flow, illustrative. Only the tools and the four signals are
-// confirmed; exporters, alert routing and thresholds are intentionally absent.
+// Observability flow at work, generalized. Server names, URLs, channel ids and
+// thresholds are left out on purpose.
 const cols = [
-  { h: 'Sources', items: ['VPS hosts — CPU, memory, disk', 'Services — HTTP availability'] },
-  { h: 'Collection', items: ['Prometheus scrapes host metrics', 'Uptime Kuma checks the services'] },
-  { h: 'View', items: ['Grafana dashboards', 'Uptime Kuma status + history'] },
-  { h: 'Me', items: ['Spot the change', 'Investigate: logs, workers, resources'] },
+  { h: '11 servers', items: ['host metrics and logs', 'process state: containers, Supervisor, pm2, PHP-FPM pools, schedulers'] },
+  { h: 'Grafana Alloy', items: ['pushes over HTTPS', 'one credential per server', 'opens no ports'] },
+  { h: 'Central stack', items: ['Prometheus, Loki', 'Alertmanager: 30 rules, promtool tests in CI', 'Grafana, Blackbox Exporter'] },
+  { h: 'Telegram', items: ['incidents: pages, loud', 'warnings: silent', 'staging, infra, deploys'] },
 ];
+const outside = ['UptimeRobot checks every production URL', "a dead man's switch fires if the stack itself dies"];
 ---
+
 
 <figure class="sf">
   <ol class="sf-cols">
@@ -24,7 +26,8 @@ const cols = [
       ))
     }
   </ol>
-  <figcaption>Illustrative. Exporters, alert routing, thresholds and service names are omitted.</figcaption>
+  <p class="sf-out"><b>From outside</b> {outside.join(' · ')}</p>
+  <figcaption>Generalized. Server names, thresholds and channel details are left out.</figcaption>
 </figure>
 
 <style>
@@ -33,6 +36,21 @@ const cols = [
     padding: var(--s-5);
     border: var(--hair) solid var(--paper-line);
     background: var(--paper-raised);
+  }
+
+  .sf-out {
+    margin-top: var(--s-4) !important;
+    padding: var(--s-3);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+
+  .sf-out b {
+    margin-right: var(--s-2);
+    color: var(--text);
+    font-weight: 600;
   }
 
   .sf-cols {
