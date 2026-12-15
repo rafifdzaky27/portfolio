@@ -16,59 +16,99 @@ export interface LabItem {
   summary: string;
 }
 
-// What exists today (roadmap P01–P05 plus the Ansible workflow).
+// What runs today (Dec 2026). Facts only; no addresses, hostnames, versions or
+// family names. Planned work lives in `roadmap`, never in the map.
 export const builtNow: LabItem[] = [
+  {
+    id: 'P01',
+    name: 'Proxmox VE + Terraform',
+    state: 'live',
+    summary:
+      'One Lenovo ThinkCentre M920s (Intel Core i5-8500, 6 cores, 32 GB RAM, NVMe). VMs are cloned from an Ubuntu template by Terraform.',
+  },
+  {
+    id: '—',
+    name: 'Ansible from WSL',
+    state: 'live',
+    summary: 'Ansible roles configure every VM Terraform creates. Secrets live in Ansible Vault.',
+  },
+  {
+    id: 'P02',
+    name: 'AdGuard Home + Pi-hole',
+    state: 'live',
+    summary: 'AdGuard Home is the primary resolver and Pi-hole the secondary, so DNS survives one of them going down.',
+  },
+  {
+    id: 'P03',
+    name: 'Tailscale + WireGuard',
+    state: 'live',
+    summary: 'A Tailscale subnet router for my devices, with WireGuard as a second path that does not depend on one vendor.',
+  },
+  {
+    id: 'P04',
+    name: 'Caddy + internal TLS',
+    state: 'live',
+    summary: 'Caddy serves this site and the internal names, with certificates from an internal CA or a DNS challenge.',
+  },
+  {
+    id: 'P05',
+    name: 'Jellyfin media server',
+    state: 'live',
+    summary:
+      'In an unprivileged LXC container with Intel Quick Sync passed through. It reads media read-only, and egress rules allow only the internet, DNS and one internal service.',
+  },
   {
     id: 'site',
     name: 'This portfolio',
     state: 'live',
-    summary:
-      'The site you are reading: a static Astro build. GitHub Actions deploys it over Tailscale into a new release folder and switches a symlink.',
+    summary: 'A static Astro build. GitHub Actions deploys it over Tailscale into a new release folder and switches a symlink.',
   },
   {
-    id: 'pitwall',
+    id: 'app',
     name: 'Pit Wall On-Call',
     state: 'live',
-    summary:
-      'My on-call game. GitHub Actions pushes SHA-tagged images to GHCR and deploys over Tailscale; deploy.sh runs a smoke test and rolls back if it fails.',
+    summary: 'My on-call game. SHA-tagged images from GHCR; the deploy smoke-tests the release and rolls back if it fails.',
   },
   {
-    id: 'P01',
-    name: 'Proxmox VE + Terraform VM provisioning',
-    state: 'partial',
-    summary:
-      'Proxmox VE 9.x host with an Ubuntu VM template; VMs are provisioned through the Terraform Proxmox provider instead of the web UI.',
-  },
-  {
-    id: '—',
-    name: 'Ansible configuration from WSL',
+    id: 'app',
+    name: 'Warta Fajar',
     state: 'live',
-    summary: 'Ansible runs from WSL on my workstation, using SSH keys and roles to configure the VMs Terraform creates.',
+    summary: 'A morning newspaper that lays itself out. Its own VM from Terraform, configured by Ansible, served by nginx.',
   },
   {
-    id: 'P02',
-    name: 'AdGuard Home — local DNS',
-    state: 'partial',
-    summary: 'AdGuard Home on a dedicated DNS VM provides local DNS resolution and filtering for the lab.',
+    id: 'app',
+    name: 'openGym',
+    state: 'live',
+    summary: 'A public app behind the Cloudflare Tunnel, with a nightly restic backup and a weekly restore test.',
   },
   {
-    id: 'P03',
-    name: 'Tailscale remote access',
-    state: 'partial',
-    summary: 'A Tailscale subnet router advertises the home LAN, so I can reach lab services remotely without opening inbound ports.',
+    id: 'app',
+    name: 'SparkyFitness',
+    state: 'live',
+    summary: 'A private app, not published to the internet, with a nightly restic backup and a weekly restore test.',
   },
   {
-    id: 'P04',
-    name: 'Caddy reverse proxy & DNS',
+    id: 'P14',
+    name: 'Backups',
     state: 'partial',
-    summary: 'Caddy and DNS work in progress to put lab services behind friendly names. Internal TLS is not done yet.',
+    summary:
+      'Nightly restic backups for Pit Wall, openGym and SparkyFitness, each with a scheduled weekly restore test, plus vzdump. The copies are still on the same host; off-site is not done.',
   },
   {
-    id: 'P05',
-    name: 'Jellyfin media servers',
+    id: 'P18',
+    name: 'Public apps through Cloudflare Tunnel',
     state: 'partial',
-    summary: 'Jellyfin instances running as Docker workloads. The playbook’s full isolation model is not verified yet.',
+    summary: 'The tunnel runs and carries the public apps. Cloudflare Access is not used yet.',
   },
+];
+
+/** Hardening that applies across the lab. Tools are named; what they protect is not. */
+export const hardening = [
+  'Proxmox per-guest firewalls on the exposed guests',
+  'key-only SSH',
+  '2FA on the admin UI',
+  'encrypted swap',
+  'encrypted storage (LUKS, gocryptfs)',
 ];
 
 export interface Note {
@@ -101,103 +141,60 @@ export const notes: Note[] = [
     cause: 'Group membership is evaluated at login; the existing session did not have the new group.',
     lesson: 'Start a new login session (or use newgrp) after changing group membership.',
   },
-  {
-    title: 'Clients bypassing local DNS',
-    state: 'investigating',
-    symptom: 'Some devices appeared to resolve names without going through AdGuard.',
-    cause: 'Investigating IPv6 DNS paths and encrypted DNS (DoH) as bypass routes.',
-    lesson: 'Open. DNS filtering is only as strong as the paths a client is allowed to use.',
-  },
 ];
 
 export interface MapNode {
   name: string;
-  id: string;
-  state: State;
+  note?: string;
 }
 
 export interface MapZone {
   key: string;
   label: string;
-  note?: string;
   nodes: MapNode[];
 }
 
-/** Target architecture: what runs today plus every planned module, by zone. */
-export const labMap: { outside: MapZone[]; host: MapZone[]; offHost: MapZone[] } = {
-  outside: [
-    {
-      key: 'ws',
-      label: 'Workstation · WSL',
-      nodes: [
-        { name: 'Terraform', id: 'P01', state: 'partial' },
-        { name: 'Ansible', id: '—', state: 'live' },
-      ],
-    },
-    {
-      key: 'remote',
-      label: 'Remote access',
-      nodes: [
-        { name: 'Tailscale subnet router', id: 'P03', state: 'partial' },
-        { name: 'WireGuard fallback', id: 'P03B', state: 'planned' },
-        { name: 'Cloudflare Tunnel + Access', id: 'P18', state: 'planned' },
-      ],
-    },
-    {
-      key: 'edge',
-      label: 'Network edge',
-      nodes: [
-        { name: 'AdGuard Home DNS', id: 'P02', state: 'partial' },
-        { name: 'Pi-hole (2nd resolver)', id: 'P02B', state: 'planned' },
-        { name: 'Caddy reverse proxy', id: 'P04', state: 'partial' },
-        { name: 'OPNsense + VLANs', id: 'P16', state: 'planned' },
-      ],
-    },
+export interface MapEntry {
+  who: string;
+  path: string;
+  how: string;
+}
+
+/** The lab as it runs today. Planned modules stay out of the map. */
+export const labMap: { entries: MapEntry[]; host: MapZone[] } = {
+  entries: [
+    { who: 'Visitors', path: 'Cloudflare Tunnel', how: 'HTTPS' },
+    { who: 'Family', path: 'Tailscale Funnel', how: 'HTTPS' },
+    { who: 'My devices', path: 'Tailscale tailnet', how: 'private' },
+    { who: 'GitHub Actions', path: 'Tailscale tailnet', how: 'deploys: one host, SSH only' },
   ],
   host: [
     {
-      key: 'home',
-      label: 'Home services',
+      key: 'core',
+      label: 'Core network',
       nodes: [
-        { name: 'This portfolio (rafifdzaky.com)', id: 'site', state: 'live' },
-        { name: 'Pit Wall On-Call (pitwall.rafifdzaky.com)', id: 'game', state: 'live' },
-        { name: 'Jellyfin', id: 'P05', state: 'partial' },
-        { name: 'Seerr + Arr stack', id: 'P05B', state: 'planned' },
-        { name: 'Nextcloud', id: 'P07', state: 'planned' },
-        { name: 'Vaultwarden', id: 'P07B', state: 'planned' },
-        { name: 'Immich', id: 'P08', state: 'planned' },
-        { name: 'Home Assistant', id: 'P09', state: 'planned' },
-        { name: 'Homepage dashboard', id: 'P09B', state: 'planned' },
+        { name: 'AdGuard Home', note: 'primary DNS' },
+        { name: 'Pi-hole', note: 'secondary DNS' },
+        { name: 'Tailscale subnet router' },
+        { name: 'WireGuard' },
+        { name: 'Caddy', note: 'reverse proxy, internal TLS' },
       ],
     },
     {
-      key: 'platform',
-      label: 'Platform lab',
+      key: 'apps',
+      label: 'Applications',
       nodes: [
-        { name: 'Harbor + golden workload', id: 'P06', state: 'planned' },
-        { name: 'Gitea + CI runner', id: 'P11', state: 'planned' },
-        { name: 'Prometheus · Grafana · Loki', id: 'P10', state: 'planned' },
-        { name: 'k3s × 3 VMs', id: 'P12', state: 'planned' },
-        { name: 'Argo CD (GitOps)', id: 'P13', state: 'planned' },
-        { name: 'Trivy · gitleaks · Vault', id: 'P15', state: 'planned' },
+        { name: 'This portfolio' },
+        { name: 'Pit Wall On-Call' },
+        { name: 'Warta Fajar' },
+        { name: 'openGym' },
+        { name: 'SparkyFitness', note: 'private' },
       ],
     },
     {
-      key: 'sec',
-      label: 'Security lab',
-      note: 'runs at different times from k3s',
-      nodes: [{ name: 'Active Directory + Kali', id: 'P17', state: 'planned' }],
-    },
-  ],
-  offHost: [
-    {
-      key: 'off',
-      label: 'Off the box',
-      nodes: [
-        { name: '3-2-1 backups + restore test', id: 'P14', state: 'planned' },
-        { name: 'AWS bridge (one stack)', id: 'P19', state: 'planned' },
-        { name: 'Incident Day drill', id: 'P20', state: 'planned' },
-      ],
+      key: 'media',
+      label: 'Media',
+      nodes: [{ name: 'Jellyfin', note: 'unprivileged LXC, Intel Quick Sync' }],
     },
   ],
 };
@@ -222,20 +219,19 @@ export const roadmap: Phase[] = [
   {
     phase: '1 · Foundations',
     items: [
-      { id: 'P01', name: 'Proxmox + Terraform VM provisioning', state: 'partial', why: 'Repeatable VMs from code.' },
-      { id: 'P02', name: 'AdGuard Home DNS filtering', state: 'partial', why: 'Local DNS and filtering.' },
-      { id: 'P02B', name: 'Pi-hole as a second resolver', state: 'planned', why: 'What DNS redundancy actually requires.' },
-      { id: 'P03', name: 'Tailscale remote access', state: 'partial', why: 'Reach the lab without inbound ports.' },
-      { id: 'P03B', name: 'Manual WireGuard fallback', state: 'planned', why: 'An access path that does not depend on one vendor.' },
-      { id: 'P04', name: 'Caddy reverse proxy, DNS, internal TLS', state: 'partial', why: 'Named services behind one proxy.' },
+      { id: 'P01', name: 'Proxmox + Terraform VM provisioning', state: 'live', why: 'Repeatable VMs from code.' },
+      { id: 'P02', name: 'AdGuard Home DNS filtering', state: 'live', why: 'Local DNS and filtering.' },
+      { id: 'P02B', name: 'Pi-hole as a second resolver', state: 'live', why: 'What DNS redundancy actually requires.' },
+      { id: 'P03', name: 'Tailscale remote access', state: 'live', why: 'Reach the lab without inbound ports.' },
+      { id: 'P03B', name: 'Manual WireGuard fallback', state: 'live', why: 'An access path that does not depend on one vendor.' },
+      { id: 'P04', name: 'Caddy reverse proxy, DNS, internal TLS', state: 'live', why: 'Named services behind one proxy.' },
     ],
   },
   {
     phase: '2 · Applications & CI/CD',
     items: [
-      { id: 'P05', name: 'Jellyfin private and shared servers', state: 'partial', why: 'Separate instances for separate audiences.' },
-      { id: 'P05B', name: 'Request and media automation stack', state: 'planned', why: 'Controlled mounts and service-to-service auth.' },
-      { id: 'P06', name: 'Golden workload + Harbor registry', state: 'planned', why: 'A reference app built into an image, scanned, and pushed to a private registry — the lab target for my containerized pipeline template.' },
+      { id: 'P05', name: 'Jellyfin media server', state: 'live', why: 'GPU transcoding inside an unprivileged container.' },
+      { id: 'P06', name: 'Golden workload + Harbor registry', state: 'planned', why: 'A reference app built into an image, scanned, and pushed to a private registry.' },
       { id: 'P07', name: 'Nextcloud file service', state: 'planned', why: 'Storage and backup trade-offs.' },
       { id: 'P07B', name: 'Vaultwarden password manager', state: 'planned', why: 'Secrets handling for a personal service.' },
       { id: 'P08', name: 'Immich photo platform', state: 'planned', why: 'Resource and storage planning.' },
@@ -247,10 +243,10 @@ export const roadmap: Phase[] = [
     phase: '3 · Platform engineering',
     items: [
       { id: 'P10', name: 'Prometheus, Grafana, Loki', state: 'planned', why: 'Metrics, logs and alerting for the lab itself (separate from my work monitoring).' },
-      { id: 'P11', name: 'Gitea + self-hosted CI runner', state: 'planned', why: 'Run the pipeline template end to end on infrastructure I control.' },
+      { id: 'P11', name: 'Gitea + self-hosted CI runner', state: 'planned', why: 'A CI runner on infrastructure I control.' },
       { id: 'P12', name: 'Three-node k3s cluster', state: 'planned', why: 'Orchestration and failure tests. All nodes share one host, so no physical HA.' },
       { id: 'P13', name: 'GitOps with Argo CD', state: 'planned', why: 'Declarative deploys and drift reconciliation.' },
-      { id: 'P14', name: '3-2-1 backups', state: 'planned', why: 'Backups only count once a restore has been tested.' },
+      { id: 'P14', name: '3-2-1 backups', state: 'partial', why: 'Local backups with restore tests run; the off-site copy is not done.' },
     ],
   },
   {
@@ -259,7 +255,7 @@ export const roadmap: Phase[] = [
       { id: 'P15', name: 'DevSecOps pass: Trivy, gitleaks, Vault', state: 'planned', why: 'Scanning and secrets, and the difference between a scan and a gate.' },
       { id: 'P16', name: 'OPNsense + VLAN segmentation', state: 'planned', why: 'Network zones and firewall policy.' },
       { id: 'P17', name: 'Isolated AD + Kali lab (elective)', state: 'planned', why: 'Authorized security learning in an isolated environment.' },
-      { id: 'P18', name: 'Public app via Cloudflare Tunnel + Access', state: 'planned', why: 'Publishing one service safely.' },
+      { id: 'P18', name: 'Public app via Cloudflare Tunnel + Access', state: 'partial', why: 'The tunnel runs; Access is not used yet.' },
     ],
   },
   {
@@ -268,9 +264,5 @@ export const roadmap: Phase[] = [
       { id: 'P19', name: 'Cloud bridge: one stack to AWS', state: 'planned', why: 'A bounded AWS experiment.' },
       { id: 'P20', name: 'Incident Day', state: 'planned', why: 'Detection → diagnosis → recovery → postmortem, with real timestamps.' },
     ],
-  },
-  {
-    phase: 'Optional',
-    items: [{ id: 'P05C', name: 'Custom media portal', state: 'planned', why: 'A product experiment outside the core path.' }],
   },
 ];
