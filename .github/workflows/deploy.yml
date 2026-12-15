@@ -122,6 +122,9 @@ jobs:
 
           echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
 
+      # Caddy serves the terminal résumé (/cli.txt) to curl's own user agent, so
+      # every HTML check sends a browser-like one. The origin check also looks
+      # for this commit's SHA, which the page footer prints.
       - name: Verify origin
         run: |
           ssh \
@@ -129,10 +132,10 @@ jobs:
             -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile=~/.ssh/known_hosts \
             "$DEPLOY_USER@$DEPLOY_HOST" \
-            "curl -fsS -H 'Host: rafifdzaky.com' http://127.0.0.1:8081/ |
-             grep -q 'Rafif Dzaky Daniswara'"
+            "curl -fsS -A 'deploy-verify (html)' -H 'Host: rafifdzaky.com' http://127.0.0.1:8081/ |
+             grep -q '${GITHUB_SHA::7}'"
 
-          echo "PASS: origin is serving the new release"
+          echo "PASS: origin is serving release ${GITHUB_SHA::7}"
 
       - name: Remove deployment key
         if: always()
@@ -157,6 +160,7 @@ jobs:
             --retry 5 \
             --retry-delay 3 \
             --retry-all-errors \
+            --user-agent 'deploy-verify (html)' \
             https://rafifdzaky.com/ |
           grep -q 'Rafif Dzaky Daniswara'
 
@@ -168,7 +172,7 @@ jobs:
           for h in strict-transport-security x-content-type-options x-frame-options referrer-policy; do
             grep -qi "^$h:" <<<"$headers" || { echo "::warning::missing header: $h"; }
           done
-          curl -sS https://rafifdzaky.com/ | grep -q 'http-equiv="content-security-policy"' \
+          curl -sS -A 'deploy-verify (html)' https://rafifdzaky.com/ | grep -q 'http-equiv="content-security-policy"' \
             || { echo "::error::CSP meta tag missing from homepage"; exit 1; }
           echo "PASS: CSP present"
 
