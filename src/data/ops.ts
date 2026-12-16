@@ -44,11 +44,11 @@ const allPostmortems: Postmortem[] = [
       { t: '09:25 WIB', e: 'The site answers again.' },
     ],
     rootCause:
-      'Unknown. Nothing was logged before the freeze, so I cannot say why the host stopped. I would rather write that than guess.',
+      'Unknown. Nothing was logged before the freeze, so I cannot say why the host stopped.',
     fix: 'A hard power cycle restored everything. No data loss was found.',
     wentWell: 'Auto-start brought every guest back without help, and no data was lost.',
     lesson:
-      "Answering ping is not being alive. A resolver inside the lab makes the lab a dependency of every client that uses it. And this site's own status check runs too rarely to catch an outage like this.",
+      "The host answered ping while everything on it was frozen, so ping alone does not show that a host works. Clients that use the lab's DNS go down with the lab. This site's own status check runs too rarely to catch an outage like this.",
     actions: [
       { done: false, text: 'A hardware watchdog, so a frozen host reboots itself.' },
       { done: false, text: 'A DNS fallback for clients, so a lab outage does not take name resolution with it.' },
@@ -77,7 +77,7 @@ const allPostmortems: Postmortem[] = [
     fix: '`shell: bash` as the default in every workflow; GitHub runs it with `pipefail`. A test keeps it that way.',
     wentWell: 'The agent refused to change anything once the dump failed, so nothing was half-deployed.',
     lesson:
-      "A metric built on CI status needs the CI status to be true. Judge a deploy by the agent's last line, not by the colour of the run.",
+      "Deploy numbers taken from CI status are only right if the status is right. The deploy result is in the agent's last log line, and the run status can disagree with it.",
     actions: [
       { done: true, text: 'Make `shell: bash` (pipefail on) the default in every workflow, with a test.' },
       { done: true, text: 'Audit past green runs for hidden failures (95 runs, eight repositories).' },
