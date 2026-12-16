@@ -23,9 +23,9 @@ const counts = roadmap.flatMap((p) => p.items).reduce(
     <p class="kicker">Personal project · one physical host · behind CGNAT</p>
     <h1>One Proxmox host that runs my own apps</h1>
     <p class="lede">
-      This site, Pit Wall On-Call, Warta Fajar and openGym run on one machine at home. I build it with Terraform and
-      Ansible. The apps that hold data get nightly backups with weekly restore tests, nothing listens on a public port,
-      and when it breaks I write a postmortem. It's separate from my professional work.
+      This site, Pit Wall On-Call, Warta Fajar and openGym run on one machine at home, set up with Terraform and Ansible.
+      Outside traffic comes in through outbound tunnels (Cloudflare Tunnel, Tailscale Funnel), so the home router has no open ports. Apps that store data get
+      a nightly backup and a weekly restore test. This is a personal project, separate from my job.
     </p>
     <p class="actions"><a class="btn" href="https://github.com/rafifdzaky27/homelab-infra">Terraform, Ansible and runbooks on GitHub</a></p>
   </Window>

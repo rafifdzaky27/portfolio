@@ -1,7 +1,7 @@
 ---
-title: Warta Fajar, a morning newspaper that lays itself out
+title: Warta Fajar, an automated morning newspaper
 kicker: Warta Fajar
-summary: A personal morning newspaper, laid out like a vintage broadsheet and published from its own VM in my homelab. It collects the news at 04:00, checks the edition at 05:15 and publishes at 05:30 WIB. It is scheduled every day, but in the first half of December it missed six days, all for the same reason.
+summary: A morning newspaper in Indonesian, built and published by a VM in my homelab. It collects news at 04:00, checks the edition at 05:15 and publishes at 05:30 WIB. It is scheduled daily, but it missed six days in the first half of December.
 order: 5
 context: Personal project · live at koran.rafifdzaky.com
 period: 2026 – present
@@ -53,9 +53,9 @@ Along the way an edition goes through these steps:
 - Only openly licensed photos, each one credited.
 - No AI images of real people or real events.
 
-## The honest limit: it did not publish every day
+## Missed days
 
-It is scheduled every day, but the archive tells a different story: **9 editions for 1 – 15 December 2026.** It missed 8, 9 and 10 December and 12, 13 and 14 December.
+The archive has **9 editions for 1 – 15 December 2026.** There was no edition on 8, 9 and 10 December or on 12, 13 and 14 December.
 
 <figure>
   <Image src={archive} alt="The Warta Fajar archive: a December 2026 calendar with editions on the 1st to 7th, the 11th and the 15th, and no edition on the 8th to 10th or the 12th to 14th. Headlines and page text are blurred." widths={[720, 1280]} sizes="(min-width: 60rem) 48rem, 100vw" />
@@ -64,7 +64,7 @@ It is scheduled every day, but the archive tells a different story: **9 editions
 
 Every missed day had the same cause: the Claude usage limit was used up, so no copy was drafted and nothing was published.
 
-The weak point was a dependency I did not treat as one: a quota that runs out. A daily job is only as daily as its least reliable dependency, and that dependency needs to be watched like any other.
+The usage limit is a dependency of the pipeline, like the news sources and the VM. On those six days it was the one that failed.
 
 <Callout kind="confidential">
   <p>The repository is private. Source lists, prompts and the VM's addresses are left out.</p>

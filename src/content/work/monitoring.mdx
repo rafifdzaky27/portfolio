@@ -1,7 +1,7 @@
 ---
-title: Observability for 19 services, from 50% to 100% coverage
+title: Monitoring for 19 production services
 kicker: Observability & incidents
-summary: A central Prometheus, Alertmanager, Loki and Grafana stack for 19 production services, fed by Grafana Alloy agents and checked from outside. Coverage went from 50% to 100%, the alert rules are unit-tested, and every alert reaches an owner with a first step to check.
+summary: I set up central monitoring for 19 production services with Prometheus, Alertmanager, Loki and Grafana, and Grafana Alloy on each server. Coverage went from 50% to 100% in 2026. The alert rules have unit tests, and each alert goes to an owner.
 order: 2
 context: Professional · PT Pengembang Sistem Manajemen
 period: Jan 2026 – present
@@ -26,10 +26,10 @@ Twenty-plus services share a set of Linode VPS hosts. Earlier in the year, about
 
 - **A central stack** in Docker Compose on its own VPS: Prometheus, Alertmanager, Loki, Grafana and Blackbox Exporter.
 - **Grafana Alloy on 11 servers** pushes metrics and logs over HTTPS, with one credential per server. The agents open no ports.
-- **Process state as metrics.** Containers, Supervisor programs, pm2 processes, PHP-FPM pools and schedulers are metrics, so "the worker stopped" is an alert, not a guess.
+- **Process state as metrics.** Containers, Supervisor programs, pm2 processes, PHP-FPM pools and schedulers are metrics, so a stopped worker raises an alert.
 - **From outside.** UptimeRobot has checked every production URL since 15 October 2026, and a dead man's switch outside the stack fires if the monitoring itself dies.
 
-## Coverage, and what "covered" means
+## Coverage
 
 Coverage went from **50% to 100%: 19 of 19 services** on 4 December 2026. A service only counts as covered when it has all four:
 
@@ -38,18 +38,18 @@ Coverage went from **50% to 100%: 19 of 19 services** on 4 December 2026. A serv
 3. a down or error alert with an owner;
 4. that alert seen firing once.
 
-## Alerts that reach a person
+## Alert routing
 
 - **30 alert rules**, unit-tested with `promtool` in CI.
 - **Routing is generated from a table**, never edited by hand.
 - **Telegram channels by purpose:** incidents page loudly, warnings arrive silently, and staging, infra and deploys each have their own.
 - **Every alert carries an app tag and a first step to check**, so the person who gets it knows where to start.
 
-## A test that found a false page
+## A planned test with stale data
 
 In a planned test I stopped the metrics collector. The right alert fired. But the stale data also set off false "scheduler stopped" pages for apps that were fine.
 
-The fix: that rule now trusts only fresh data, and a "collector stale" alert suppresses the alerts that depend on it. A unit test keeps it that way. **Lesson: missing data is its own alert.**
+The fix: that rule now trusts only fresh data, and a "collector stale" alert suppresses the alerts that depend on it. A unit test keeps it that way. Stale data now has an alert of its own.
 
 ## What usually breaks
 

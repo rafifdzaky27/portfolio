@@ -27,11 +27,11 @@ const kind = {
 
 // Case studies, in the order set in each file's front matter.
 const blurb: Record<string, string> = {
-  'ci-cd': 'From SSH and git pull to GitHub Actions, then to a versioned blue/green platform. 1,500+ production deploys in 2026, 1.5% failed (steady-state).',
-  monitoring: 'Prometheus, Alertmanager, Loki and Grafana for 19 services: coverage from 50% to 100%, alerts that are unit-tested and routed to an owner.',
-  'linux-ops': 'The Linode fleet: DNS, SSL, IAM, hardening, secrets, backups and databases, with written deployment SOPs.',
-  'pit-wall-on-call': 'My on-call game, shipped by its own pipeline with smoke tests and an automatic rollback.',
-  'warta-fajar': 'A morning newspaper that lays itself out at 05:30 from my homelab, and the six days it did not.',
+  'ci-cd': 'How 20+ services moved off manual SSH deploys, and the blue/green platform that replaced the first pipelines.',
+  monitoring: 'The central monitoring stack for 19 production services, and what I count as a covered service.',
+  'linux-ops': 'Day-to-day work on the Linode servers, and how services move to the new platform one at a time.',
+  'pit-wall-on-call': 'A browser game about on-call work. Its pipeline rolls back a release when the smoke test fails.',
+  'warta-fajar': 'A newspaper my homelab builds every morning at 05:30 WIB. It missed six days in December.',
 };
 const cases = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 
@@ -135,9 +135,8 @@ const profileSchema = {
       </div>
       <div class="about-body">
         <p class="about-lede">
-          I own CI/CD, Linux servers and observability for 19 production services at PT PSM. I built a versioned
-          blue/green deployment platform that 7 engineers ship through, and raised monitoring coverage from 50% to 100%.
-          Before that, I moved 20+ services off manual SSH deploys.
+          I'm a DevOps engineer at PT PSM. I look after the deploy pipelines, servers and monitoring for 19 production
+          services. In 2026 I built the deployment platform our developers ship with.
         </p>
         <div class="actions">
           <a class="btn primary btn-lg" href={person.resumePdf} download={person.resumeFile}>
@@ -148,35 +147,35 @@ const profileSchema = {
           </a>
           <button class="btn btn-lg" type="button" data-exec-open>One-minute summary</button>
         </div>
-        <div class="stats">
-          <div class="panel stat">
-            <div class="panel-h"><h2>Services migrated</h2><span class="tag ok">OK</span></div>
-            <div class="panel-b">
-              <p class="metric">20+<small>services</small></p>
-              <div class="meter" aria-hidden="true"><i class="ok" style="width:100%"></i></div>
-              <p class="metric-foot">Off manual SSH deploys, onto GitHub Actions</p>
-            </div>
-          </div>
-          <div class="panel stat">
-            <div class="panel-h"><h2>Failed deploys</h2><span class="tag ok">OK</span></div>
-            <div class="panel-b">
-              <p class="metric ok">1.5<small>% steady-state</small></p>
-              <div class="meter" aria-hidden="true"><i class="ok" style="width:1.5%"></i></div>
-              <p class="metric-foot">Production, after each pipeline's first 7 days</p>
-            </div>
-          </div>
-          <div class="panel stat">
-            <div class="panel-h"><h2>Production deploys</h2><span class="tag info">2026</span></div>
-            <div class="panel-b">
-              <p class="metric">1,500+</p>
-              <div class="meter" aria-hidden="true"><i style="width:100%"></i></div>
-              <p class="metric-foot">By 7 engineers, 10-minute median recovery</p>
-            </div>
-          </div>
-        </div>
         <p class="exp-line meta">
           <span data-exp="devops">{devopsExp}</span> in DevOps
         </p>
+      </div>
+      <div class="stats" aria-label="2026 at a glance">
+        <div class="panel stat">
+          <div class="panel-h"><h2>Services migrated</h2><span class="tag ok">Done</span></div>
+          <div class="panel-b">
+            <p class="metric">20+<small>services</small></p>
+            <div class="meter" aria-hidden="true"><i class="ok" style="width:100%"></i></div>
+            <p class="metric-foot">Off manual SSH deploys, onto GitHub Actions</p>
+          </div>
+        </div>
+        <div class="panel stat">
+          <div class="panel-h"><h2>Failed deploys</h2><span class="tag ok">OK</span></div>
+          <div class="panel-b">
+            <p class="metric ok">1.5<small>% steady-state</small></p>
+            <div class="meter split" aria-hidden="true"><i class="ok" style="width:98.5%"></i><i class="bad" style="left:98.5%;width:1.5%"></i></div>
+            <p class="metric-foot">Production runs, leaving out each pipeline's first 7 days</p>
+          </div>
+        </div>
+        <div class="panel stat">
+          <div class="panel-h"><h2>Production deploys</h2><span class="tag info">2026</span></div>
+          <div class="panel-b">
+            <p class="metric">1,500+</p>
+            <div class="meter split" aria-hidden="true"><i style="width:62%"></i><i class="other" style="left:62%;width:38%"></i></div>
+            <p class="metric-foot">By 7 engineers. I ran about 62% of them.</p>
+          </div>
+        </div>
       </div>
     </div>
   </Window>
@@ -464,23 +463,27 @@ const profileSchema = {
   /* ---------- about ---------- */
   .about {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    grid-template-areas: 'pic head' 'pic body';
+    grid-template-columns: 300px minmax(0, 1fr) minmax(260px, 320px);
+    grid-template-areas: 'pic . stats' 'pic head stats' 'pic body stats' 'pic . stats';
+    grid-template-rows: 1fr auto auto 1fr;
     column-gap: 32px;
     padding: 0 28px 0 12px;
   }
   /* the portrait grows with the window, so there is no empty band above it */
   .about-pic { grid-area: pic; position: relative; align-self: stretch; min-height: 375px; }
   .about-pic :global(img) { position: absolute; bottom: 0; left: 50%; width: auto; max-width: none; height: min(calc(100% - 20px), 450px); transform: translateX(-50%); filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.25)); }
-  .about-head { grid-area: head; display: grid; gap: 6px; padding-top: 32px; }
-  .about-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  .about-head { grid-area: head; display: grid; align-content: start; gap: 6px; padding-top: 32px; }
+  .about-tags { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
   .about h1 { font-size: var(--fs-2xl); line-height: 1.1; }
   .role { color: var(--muted); font-size: var(--fs-md); }
   .role b { color: var(--text); font-weight: 500; }
-  .about-body { grid-area: body; display: grid; gap: 18px; padding: 14px 0 28px; }
+  .about-body { grid-area: body; display: grid; align-content: start; gap: 18px; padding: 14px 0 28px; }
   .about-lede { max-width: 62ch; font-size: var(--fs-md); line-height: 1.6; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .stats { grid-area: stats; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--gap); padding: 28px 0; }
+  .meter.split i + i { inset: 0 auto 0 auto; }
+  .meter i.bad { background: var(--crit); }
+  .meter i.other { background: color-mix(in srgb, var(--accent) 35%, var(--sunken)); }
   .stat .panel-b { padding-top: 12px; }
   .metric { font: 500 var(--fs-xl) / 1.1 var(--mono); font-variant-numeric: tabular-nums; }
   .metric small { margin-left: var(--space-1); color: var(--muted); font: 400 var(--fs-sm) var(--font); }
@@ -605,6 +608,8 @@ const profileSchema = {
 
   /* ---------- responsive ---------- */
   @media (max-width: 1100px) {
+    .about { grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'pic head' 'pic body' 'pic stats'; grid-template-rows: auto auto 1fr; }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 0 28px; }
     .mon-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .mon-grid .side { grid-column: 1 / -1; }
     .pipe { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto; }
@@ -613,7 +618,7 @@ const profileSchema = {
   }
 
   @media (max-width: 860px) {
-    .about { grid-template-columns: minmax(0, 1fr) 150px; grid-template-areas: 'head pic' 'body body'; column-gap: 12px; padding: 0 18px; }
+    .about { grid-template-columns: minmax(0, 1fr) 150px; grid-template-areas: 'head pic' 'body body' 'stats stats'; grid-template-rows: auto; column-gap: 12px; padding: 0 18px; }
     .about-pic { position: static; align-self: end; min-height: 0; display: flex; justify-content: center; }
     .about-pic :global(img) { position: static; width: 150px; height: auto; transform: none; }
     .about-head { padding-top: 22px; }

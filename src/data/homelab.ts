@@ -73,7 +73,7 @@ export const builtNow: LabItem[] = [
     id: 'app',
     name: 'Warta Fajar',
     state: 'live',
-    summary: 'A morning newspaper that lays itself out. Its own VM from Terraform, configured by Ansible, served by nginx.',
+    summary: 'An automated morning newspaper. Its own VM from Terraform, configured by Ansible, served by nginx.',
   },
   {
     id: 'app',

@@ -1,7 +1,7 @@
 ---
 title: Pit Wall On-Call, a game I build and run in production
 kicker: Pit Wall On-Call
-summary: A browser game about being on call, built and run by me. Every merge is tested, shipped as SHA-tagged images and deployed to my homelab. A bad release rolls back on its own, and a game day on 28 Sep 2026 proved it.
+summary: A browser game about being on call. I wrote it and I run it. Each merge is tested, built into SHA-tagged images and deployed to my homelab. If the smoke test fails, the release rolls back; a game day on 28 Sep 2026 tested that.
 order: 4
 context: Personal project · live at pitwall.rafifdzaky.com
 period: Sep 2026 – present
@@ -66,10 +66,10 @@ I merged a release whose readiness check always failed, with the hypotheses writ
 Only the API and web containers were recreated. Postgres kept running. The revert went out as a normal pull request and deployed green.
 
 <Callout kind="note">
-At work, production deploys start by hand and are approval-gated. The rollback after a failed smoke test is automatic, on both. A drill like this is the evidence a team needs to trust that automatic path.
+At work, production deploys start by hand and are approval-gated. On both, a failed smoke test rolls the release back automatically.
 </Callout>
 
-## Scores the browser can't fake
+## Server-side scoring
 
 Each run is a seed plus a list of actions. The API replays the list with the same deterministic engine and stores its own score. The browser's score is ignored, and impossible actions are rejected.
 
