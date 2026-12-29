@@ -1,21 +1,13 @@
 ---
 import { person } from '../data/profile';
 import { build } from '../data/build';
+import Window from './os/Window.astro';
 const year = new Date().getFullYear();
 const curlCmd = 'curl -sL rafifdzaky.com';
 ---
 
 <footer class="site-footer">
-  <div class="window foot-win">
-    <header class="titlebar">
-      <p class="titlebar-title">System · status</p>
-      <div class="titlebar-controls" aria-hidden="true">
-        <span><svg width="16" height="16"><use href="#g-min"></use></svg></span>
-        <span><svg width="16" height="16"><use href="#g-max"></use></svg></span>
-        <span><svg width="16" height="16"><use href="#g-close"></use></svg></span>
-      </div>
-    </header>
-    <div class="window-body">
+  <Window title="Status" as="p" app="contents" icon="l-activity" quiet>
     <!-- A status bar with real numbers: how this request reached you, and which release you're reading. -->
     <section class="statusbar" id="trace" aria-label="Site status">
       <div class="st-row">
@@ -71,22 +63,21 @@ const curlCmd = 'curl -sL rafifdzaky.com';
         <li><a href={person.resumePage}>Resume</a></li>
       </ul>
     </div>
-    </div>
-  </div>
+  </Window>
 </footer>
 
 <style>
   .site-footer {
     position: relative;
     z-index: 1;
-    max-width: 1280px;
+    max-width: 1328px;
     margin: 0 auto;
-    padding: 0 24px 120px;
+    padding: 0 24px calc(var(--dock-h) + 32px);
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 760px) {
     .site-footer {
-      padding: 0 10px calc(96px + env(safe-area-inset-bottom));
+      padding: 0 10px calc(var(--dock-h) + 16px);
     }
   }
 
@@ -114,7 +105,7 @@ const curlCmd = 'curl -sL rafifdzaky.com';
     align-items: center;
     gap: 0.5rem;
     font-weight: 500;
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     letter-spacing: 0.01em;
     text-transform: none;
     color: var(--muted);
@@ -218,7 +209,7 @@ const curlCmd = 'curl -sL rafifdzaky.com';
     background: transparent;
     color: var(--ink);
     font: inherit;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     cursor: pointer;
   }
 

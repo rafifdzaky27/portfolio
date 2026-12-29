@@ -7,22 +7,33 @@ production deploys in 2026 at a 1.5% steady-state failure rate, monitoring
 coverage from 50% to 100%) and how to reach him.
 
 **Idea:** the site uses the desktop from Pit Wall On-Call, the on-call game
-Rafif builds and runs. That desktop is called PitOS. Each section is an app
-window, so the page reads like a shift at work:
+Rafif builds and runs. That desktop is called PitOS. Each section is a window
+with its own icon and colour, listed once in `src/data/apps.ts`:
 
-| Window | App it borrows from | What it holds |
-|---|---|---|
-| About | Home | Photo, role, three headline numbers, CV and email |
-| Release pipeline | Monitoring | The release pipeline as a service map, case studies, what he runs |
-| Pit Wall On-Call | Browser | The game, how it ships, the game-day log |
-| ~/experience | Files | Jobs, degree and certificates, with filters |
-| Homelab | Monitoring | A small service map of the homelab |
-| ~/notes | Files | Postmortems, decisions, status and research |
-| Contact | Settings | Email, phone, LinkedIn, GitHub |
+| Window | What it holds |
+|---|---|
+| About | Photo, role, four headline numbers, CV and email |
+| Work | The release path as a track, and three case studies |
+| Projects | Epigraph (currently building) and four more projects with screenshots |
+| Experience | Jobs and degree; each row opens a file with the details |
+| Homelab | The two ways traffic reaches the Proxmox host |
+| Notes | Postmortems, decisions, status and research |
+| Contact | Email, phone, LinkedIn, GitHub |
 
-The dock at the bottom is the navigation. On phones it becomes a tab bar.
-Inner pages are stacks of windows too: case studies open in "Docs", incidents
-in "Incident" windows, the résumé in a document viewer.
+About, Work and Projects are "lead" windows with a lighter title bar and a
+deeper shadow. The rest are "quiet", so the first three stand out.
+
+The dock floats at the bottom centre, so the wallpaper shows on both sides on
+wide screens. The page reserves its height (`--dock-h`), so it never covers the
+end of the content. On phones it becomes a full-width tab bar with five items,
+and a menu in the top bar holds the other three.
+
+**Release track:** one drawing style for every release diagram: round stops on
+a line, a blue/green fork, and a dashed line for rollback. Case studies use it
+as their structure too. Each section is a stop on a line beside the text, and
+the contents list shows the same stops. The CI/CD study draws its results to
+count: 1,581 marks for 1,581 deploy runs. Each diagram has a wide and a narrow
+drawing, picked with a container query, plus a list for screen readers.
 
 **Tokens:** copied from `pit-wall-on-call/apps/web/src/styles/tokens.css`, so
 the site and the game are one system. Dark is the default. The top bar switch
@@ -42,16 +53,19 @@ sets `data-theme="light"` on `<html>` and saves the choice in `localStorage`
 4.5:1 contrast.
 
 **Type:** IBM Plex Sans and IBM Plex Mono, self-hosted through Fontsource
-(OFL). Interface text is 13px, like the game. Case studies and notes use a
-larger reading scale (`--step-*`).
+(OFL). Interface text is 15px and labels are at least 12px. Case studies are
+17px on a 28px line.
 
-**Wallpapers:** inline SVGs from the game, Jakarta at dusk for dark and
-Yogyakarta for light.
+**Icons:** [Lucide](https://lucide.dev) (ISC), inlined as one sprite in
+`Sprite.astro`.
 
-**Motion:** only the animated "auto" edges on the pipeline map and small
-hover states. The home page marks the window in view as focused. All of it
-stops under `prefers-reduced-motion`.
+**Wallpapers:** SVGs drawn at build time in `Wallpaper.astro`: Jakarta at dusk
+for dark and Yogyakarta by day for light. The random numbers are seeded, so
+every build draws the same scene.
+
+**Motion:** small hover states only. The dock and the top bar mark the window
+in view. All of it stops under `prefers-reduced-motion`.
 
 **Left out on purpose:** skill bars, logo walls, team logos, hobbies,
 analytics, the paper PDF (unpublished), and anything the game has that a
-visitor would have to learn first (window dragging, a start menu).
+visitor would have to learn first (a start menu, windows that must be moved).

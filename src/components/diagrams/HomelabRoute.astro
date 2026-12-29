@@ -1,0 +1,88 @@
+---
+// How traffic and deploys reach the homelab, in one line each. The full map is
+// on /homelab.
+---
+
+<div class="route">
+  <ul class="visually-hidden">
+    <li>Visitors reach Proxmox through Cloudflare Tunnel.</li>
+    <li>GitHub Actions reaches Proxmox through Tailscale.</li>
+  </ul>
+
+  <svg class="wide" viewBox="0 0 579 132" aria-hidden="true">
+    <path class="line" d="M118 20h105.5M118 112h105.5M369.5 20c95.5 0 20 38 105.5 38M369.5 112c95.5 0 20-38 105.5-38"></path>
+    <g class="box">
+      <rect x=".5" y=".5" width="117" height="39" rx="6"></rect><text x="59" y="25">visitors</text>
+      <rect x="224" y=".5" width="145" height="39" rx="6"></rect><text x="296.5" y="25">Cloudflare Tunnel</text>
+      <rect x=".5" y="92.5" width="117" height="39" rx="6"></rect><text x="59" y="117">GitHub Actions</text>
+      <rect x="224" y="92.5" width="145" height="39" rx="6"></rect><text x="296.5" y="117">Tailscale</text>
+      <rect class="host" x="475.5" y="38.5" width="103" height="55" rx="6"></rect><text x="527" y="71">Proxmox</text>
+    </g>
+  </svg>
+
+  <svg class="tall" viewBox="0 0 338 204" aria-hidden="true">
+    <path class="line" d="M79 44v32M259 44v32M79 120c0 30 76 10 76 40M259 120c0 30-76 10-76 40"></path>
+    <g class="box">
+      <rect x=".5" y=".5" width="157" height="43" rx="6"></rect><text x="79" y="27">visitors</text>
+      <rect x="180.5" y=".5" width="157" height="43" rx="6"></rect><text x="259" y="27">GitHub Actions</text>
+      <rect x=".5" y="76.5" width="157" height="43" rx="6"></rect><text x="79" y="103">Cloudflare Tunnel</text>
+      <rect x="180.5" y="76.5" width="157" height="43" rx="6"></rect><text x="259" y="103">Tailscale</text>
+      <rect class="host" x="90.5" y="160.5" width="157" height="43" rx="6"></rect><text x="169" y="187">Proxmox</text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .route {
+    container-type: inline-size;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .wide {
+    display: none;
+    max-width: 579px;
+  }
+
+  .tall {
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 2;
+  }
+
+  rect {
+    fill: var(--raised);
+    stroke: var(--border-strong);
+  }
+
+  .host {
+    stroke: var(--app-homelab);
+  }
+
+  text {
+    fill: var(--text);
+    font: 500 14px var(--font);
+    text-anchor: middle;
+  }
+
+  .tall text {
+    font-size: 15px;
+  }
+
+  @container (min-width: 480px) {
+    .wide {
+      display: block;
+    }
+    .tall {
+      display: none;
+    }
+  }
+</style>

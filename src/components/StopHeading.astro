@@ -1,0 +1,17 @@
+---
+// An h2 in a case study: the heading plus its stop on the track beside the
+// text. The list of contents uses the same icons.
+import { stopIcon } from '../data/stops';
+
+interface Props {
+  id?: string;
+}
+const { id = '' } = Astro.props;
+---
+
+<h2 id={id}>
+  <span class="rail-stop" data-stop={id} aria-hidden="true">
+    <svg class="ic" width="18" height="18"><use href={`#${stopIcon(id)}`}></use></svg>
+  </span>
+  <slot />
+</h2>

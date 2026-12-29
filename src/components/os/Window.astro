@@ -1,26 +1,36 @@
 ---
-// A PitOS window (shell.css .window): a 36px title bar with the three round
-// controls, and a body. The controls are decoration; the page scrolls instead.
+// A PitOS window (shell.css .window): a 36px title bar with the app icon and
+// three controls, and a body. The controls are decoration; the page scrolls
+// instead. "quiet" windows step back so the lead windows stand out.
+import { apps, appForPath, type AppId } from '../../data/apps';
+
 interface Props {
   title: string;
   id?: string;
   class?: string;
   /** Heading level for the title bar text. The page's main window uses h1. */
   as?: 'h1' | 'h2' | 'p';
-  focused?: boolean;
+  /** Icon in the title bar. Defaults to the app the page belongs to. */
+  app?: AppId;
+  icon?: string;
+  quiet?: boolean;
   bodyClass?: string;
 }
-const { title, id, class: cls = '', as: Tag = 'h2', focused = false, bodyClass = '' } = Astro.props;
+const { title, id, class: cls = '', as: Tag = 'h2', app, icon, quiet = false, bodyClass = '' } = Astro.props;
 const titleId = id ? `t-${id}` : undefined;
+const a = apps[app ?? appForPath(Astro.url.pathname)];
 ---
 
-<section class:list={['window', cls, { focused }]} id={id} aria-labelledby={titleId}>
+<section class:list={['window', cls, { quiet }]} id={id} aria-labelledby={titleId}>
   <header class="titlebar">
+    <span class="titlebar-icon" style={`--app-color:${a.color}`} aria-hidden="true">
+      <svg class="ic" width="12" height="12"><use href={`#${icon ?? a.icon}`}></use></svg>
+    </span>
     <Tag class="titlebar-title" id={titleId}>{title}</Tag>
     <div class="titlebar-controls" aria-hidden="true">
-      <span><svg width="16" height="16"><use href="#g-min"></use></svg></span>
-      <span><svg width="16" height="16"><use href="#g-max"></use></svg></span>
-      <span><svg width="16" height="16"><use href="#g-close"></use></svg></span>
+      <svg class="ic" width="14" height="14"><use href="#l-minus"></use></svg>
+      <svg class="ic" width="12" height="12"><use href="#l-square"></use></svg>
+      <svg class="ic" width="14" height="14"><use href="#l-x"></use></svg>
     </div>
   </header>
   <div class:list={['window-body', bodyClass]}>

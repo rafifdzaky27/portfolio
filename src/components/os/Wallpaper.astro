@@ -1,52 +1,152 @@
 ---
-// PitOS wallpapers, copied from the Pit Wall On-Call client (os/brand/Wallpaper.tsx).
-// Dark theme: Jakarta at dusk. Light theme: Yogyakarta by day.
+// PitOS wallpapers, drawn at build time. Dark theme: Jakarta at dusk, with
+// Monas. Light theme: Yogyakarta by day, with Merapi, joglo roofs and rice
+// terraces. The random numbers are seeded, so every build draws the same city.
+interface Props {
+  /** Where Monas and the sun stand, on a 1600-wide scene. */
+  monasX?: number;
+  sunX?: number;
+}
+const { monasX = 46, sunX = 1500 } = Astro.props;
+
+const W = 1600;
+const H = 1000;
+const seeded = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const n = (v: number) => String(Math.round(v * 10) / 10);
+
+// ---------- Jakarta ----------
+const city = (seed: number, y: number, spread: number) => {
+  const rnd = seeded(seed);
+  let walls = '';
+  let lights = '';
+  let x = -30;
+  while (x < W) {
+    const w = 70 + rnd() * 90;
+    const top = y + rnd() * spread;
+    walls += `M${n(x)} ${n(top)}H${n(x + w)}V${H}H${n(x)}Z`;
+    if (rnd() < 0.3) walls += `M${n(x + w / 2 - 1.5)} ${n(top - 46)}h3v48h-3Z`;
+    const cols = Math.floor((w - 20) / 22);
+    for (let r = top + 26; r < H - 20; r += 32)
+      for (let c = 0; c < cols; c++) if (rnd() < 0.13) lights += `M${n(x + 16 + c * 22)} ${n(r)}h9v13h-9Z`;
+    x += w + (rnd() < 0.35 ? 8 + rnd() * 26 : 0);
+  }
+  return { walls, lights };
+};
+const far = city(7, 520, 170);
+const near = city(23, 800, 90);
+
+// ---------- Yogyakarta ----------
+const puff = (x: number, y: number, s: number) =>
+  `M${n(x - 60 * s)} ${n(y)}a${n(20 * s)} ${n(20 * s)} 0 0 1 ${n(14 * s)} ${n(-36 * s)}a${n(30 * s)} ${n(30 * s)} 0 0 1 ${n(54 * s)} ${n(-12 * s)}a${n(24 * s)} ${n(24 * s)} 0 0 1 ${n(38 * s)} ${n(48 * s)}Z`;
+const wave = (y: number, amp: number, len: number, phase: number, back = false) => {
+  let d = '';
+  for (let x = 0; x <= W; x += 40) {
+    const at = back ? W - x : x;
+    d += `L${at} ${n(y + Math.sin(at / len + phase) * amp)}`;
+  }
+  return d;
+};
+const px = 1400;
+const py = 250;
+const foot = 700;
+const fields = [
+  { y: 540, seed: 11, hill: 'wp-hill-a', roof: '#8a5546', ridge: '#7a4a3e', lines: [70, 122, 190] },
+  { y: 760, seed: 31, hill: 'wp-hill-b', roof: '#7a4a3e', ridge: '#946151', lines: [70, 122, 190] },
+].map((f) => {
+  const rnd = seeded(f.seed);
+  const phase = rnd() * 6;
+  const hill = `M0 ${H}L0 ${f.y}${wave(f.y, 14, 170, phase)}V${H}Z`;
+  const terraces = f.lines
+    .map((dy, r) => `M0 ${f.y + dy}${wave(f.y + dy, 9, 210, phase + r)}${wave(f.y + dy + 7 + r, 9, 210, phase + r, true)}Z`)
+    .join('');
+  let walls = '', posts = '', low = '', high = '', trunks = '', leaves = '';
+  const house = (x: number, y: number, s: number) => {
+    const w = 130 * s;
+    const h = 62 * s;
+    walls += `M${n(x + w * 0.1)} ${n(y - 2)}h${n(w * 0.8)}v${n(30 * s)}h${n(-w * 0.8)}Z`;
+    for (let q = 0; q < 4; q++) posts += `M${n(x + w * (0.17 + q * 0.2))} ${n(y + 6 * s)}h${n(w * 0.07)}v${n(22 * s)}h${n(-w * 0.07)}Z`;
+    low += `M${n(x)} ${n(y)}L${n(x + w * 0.26)} ${n(y - h * 0.45)}H${n(x + w * 0.74)}L${n(x + w)} ${n(y)}Z`;
+    high += `M${n(x + w * 0.27)} ${n(y - h * 0.45)}L${n(x + w * 0.38)} ${n(y - h)}H${n(x + w * 0.62)}L${n(x + w * 0.73)} ${n(y - h * 0.45)}Z`;
+  };
+  const palm = (x: number, y: number, h: number) => {
+    trunks += `M${n(x - 3)} ${n(y)}Q${n(x + 2)} ${n(y - h * 0.5)} ${n(x + 9)} ${n(y - h)}h4Q${n(x + 8)} ${n(y - h * 0.5)} ${n(x + 4)} ${n(y)}Z`;
+    const cx = x + 11;
+    const cy = y - h;
+    for (const [dx, dy] of [[-46, 8], [-40, -20], [-16, -34], [16, -34], [40, -18], [46, 10], [-26, 28], [28, 28]])
+      leaves += `M${n(cx)} ${n(cy)}Q${n(cx + dx * 0.5)} ${n(cy + dy - 16)} ${n(cx + dx)} ${n(cy + dy)}Q${n(cx + dx * 0.5)} ${n(cy + dy * 0.6 - 2)} ${n(cx)} ${n(cy)}Z`;
+  };
+  for (let x = 20; x < W - 60; x += 190 + rnd() * 130) {
+    const s = 0.8 + rnd() * 0.5;
+    house(x, f.y + 58 + rnd() * 26, s);
+    if (rnd() < 0.75) palm(x + 150 * s, f.y + 72, 90 + rnd() * 60);
+  }
+  return { ...f, d: hill, terraces, walls, posts, low, high, trunks, leaves };
+});
 ---
 
 <div class="wall" aria-hidden="true">
-  <svg class="wp-dark" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <svg class="wp-dark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
     <defs>
-      <linearGradient id="wp-jakarta" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id="wp-dusk" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#2a2140"></stop>
         <stop offset="0.55" stop-color="#b8503f"></stop>
         <stop offset="1" stop-color="#f0a35e"></stop>
       </linearGradient>
-    </defs>
-    <rect width="1600" height="1000" fill="url(#wp-jakarta)"></rect>
-    <circle cx="1210" cy="640" r="96" fill="#f7c873" opacity="0.85"></circle>
-    <g fill="#231b31">
-      <rect x="60" y="560" width="150" height="440"></rect>
-      <rect x="230" y="470" width="110" height="530"></rect>
-      <rect x="360" y="610" width="170" height="390"></rect>
-      <path d="M784 300l16-44 16 44v320h-32z"></path>
-      <rect x="740" y="620" width="120" height="30"></rect>
-      <rect x="700" y="650" width="200" height="350"></rect>
-      <rect x="940" y="520" width="140" height="480"></rect>
-      <rect x="1100" y="600" width="120" height="400"></rect>
-      <rect x="1240" y="450" width="160" height="550"></rect>
-      <rect x="1420" y="580" width="180" height="420"></rect>
-    </g>
-    <rect y="880" width="1600" height="120" fill="#1a1426"></rect>
-  </svg>
-  <svg class="wp-light" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="wp-yogyakarta" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#f3d3a2"></stop>
-        <stop offset="0.6" stop-color="#e7b98a"></stop>
-        <stop offset="1" stop-color="#9fbfa7"></stop>
+      <linearGradient id="wp-near" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2b2038"></stop>
+        <stop offset="1" stop-color="#1a1426"></stop>
       </linearGradient>
     </defs>
-    <rect width="1600" height="1000" fill="url(#wp-yogyakarta)"></rect>
-    <g fill="#efe7d6" opacity="0.9">
-      <circle cx="905" cy="250" r="34"></circle>
-      <circle cx="950" cy="215" r="44"></circle>
-      <circle cx="1005" cy="190" r="38"></circle>
+    <rect width={W} height={H} fill="url(#wp-dusk)"></rect>
+    <circle cx={sunX} cy="560" r="107" fill="#f7c873"></circle>
+    <path d={far.walls} fill="#33213c"></path>
+    <path d={far.lights} fill="#f0a35e" opacity="0.8"></path>
+    <g transform={`translate(${monasX} 290) scale(.94)`}>
+      <path d="M-9 40L-5 26H5L9 40L16 364H60V394H100V760H-100V394H-60V364H-16Z" fill="#231b31"></path>
+      <path d="M0 0C5 9 8 14 7 20C6 26 -6 26 -7 20C-8 14 -4 10 0 0Z" fill="#f7c873"></path>
     </g>
-    <path d="M430 760L880 300h60l470 460z" fill="#6a7f6c"></path>
-    <path d="M880 300h60l-20 40-14-18-12 22z" fill="#4e5e50"></path>
-    <path d="M0 760h1600v240H0z" fill="#7aa183"></path>
-    <path d="M0 820h1600v24H0zM0 880h1600v24H0zM0 940h1600v24H0z" fill="#6a946f"></path>
-    <path d="M180 700l120-70h180l120 70z" fill="#3b2c1e"></path>
-    <path d="M230 700h320v70H230z" fill="#5a4330"></path>
+    <path d={near.walls} fill="url(#wp-near)"></path>
+    <path d={near.lights} fill="#f0a35e" opacity="0.8"></path>
+  </svg>
+  <svg class="wp-light" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="wp-day" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7db8dc"></stop>
+        <stop offset="0.6" stop-color="#bfe0ee"></stop>
+        <stop offset="1" stop-color="#e3f1f1"></stop>
+      </linearGradient>
+      <linearGradient id="wp-hill-a" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5f9478"></stop>
+        <stop offset="1" stop-color="#a5caae"></stop>
+      </linearGradient>
+      <linearGradient id="wp-hill-b" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4f866a"></stop>
+        <stop offset="1" stop-color="#8dbb9b"></stop>
+      </linearGradient>
+    </defs>
+    <rect width={W} height={foot} fill="url(#wp-day)"></rect>
+    <path d={puff(60, 200, 0.9) + puff(780, 70, 0.8) + puff(1130, 150, 0.6)} fill="#f4fafb"></path>
+    <path d={puff(px + 16, py - 6, 0.5) + puff(px + 34, py - 34, 0.62)} fill="#eef5f6"></path>
+    <path d={`M${px - 26} ${py}l20 9l16 -12l18 9C${px + 90} ${py + 150} ${px + 260} ${py + 300} ${px + 560} ${foot}H${px - 760}C${px - 330} ${py + 330} ${px - 110} ${py + 170} ${px - 26} ${py}Z`} fill="#7893a3"></path>
+    <path d={`M${px + 10} ${py - 3}l18 9C${px + 90} ${py + 150} ${px + 260} ${py + 300} ${px + 560} ${foot}H${px + 120}C${px + 60} ${py + 260} ${px - 10} ${py + 130} ${px + 10} ${py - 3}Z`} fill="#66818f"></path>
+    {
+      fields.map((f) => (
+        <g>
+          <path d={f.d} fill={`url(#${f.hill})`} />
+          <path d={f.terraces} fill="#dcebd2" opacity="0.67" />
+          <path d={f.trunks} fill="#6a5a48" />
+          <path d={f.leaves} fill="#3f7359" />
+          <path d={f.walls} fill="#eef1ea" />
+          <path d={f.posts} fill="#4c5a5c" />
+          <path d={f.low} fill={f.roof} />
+          <path d={f.high} fill={f.ridge} />
+        </g>
+      ))
+    }
   </svg>
 </div>

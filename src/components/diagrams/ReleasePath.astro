@@ -1,0 +1,127 @@
+---
+// The release path on the home page: wide when there is room, a vertical track
+// when there is not. Screen readers get the list; the drawings are decoration.
+const stops = [
+  { label: 'pull request', icon: 'l-git-pull-request' },
+  { label: 'guarded run', icon: 'l-shield-check' },
+  { label: 'build and scan', icon: 'l-package-search' },
+  { label: 'ship', icon: 'l-send' },
+];
+const wide = stops.map((s, i) => ({ ...s, x: 92 + i * 144 }));
+const tall = stops.map((s, i) => ({ ...s, y: 28 + i * 48 }));
+---
+
+<div class="release">
+  <ol class="visually-hidden" aria-label="Production release path">
+    {stops.map((s) => <li>{s.label}</li>)}
+    <li>blue/green</li>
+    <li>verify</li>
+    <li>live, or rollback in under 1 minute</li>
+  </ol>
+
+  <svg class="wide" viewBox="0 0 1216 176" aria-hidden="true">
+    <path class="trk" d="M92 68h468c30 0 30-28 60-28h170c30 0 30 28 60 28h50"></path>
+    <path class="trk" d="M560 68c30 0 30 28 60 28h170c30 0 30-28 60-28"></path>
+    <path class="trk ok" d="M900 68c45 0 45-28 90-28"></path>
+    <path class="trk warn" d="M900 68c45 0 45 54 90 54"></path>
+    {
+      wide.map((s) => (
+        <>
+          <circle class="stop" cx={s.x} cy="68" r="19" />
+          <use class="ic trk-icon" href={`#${s.icon}`} x={s.x - 9} y="59" width="18" height="18" />
+          <text class="trk-text mid" x={s.x} y="146">{s.label}</text>
+        </>
+      ))
+    }
+    <rect class="stop blue" x="656" y="25" width="98" height="30" rx="6"></rect>
+    <text class="trk-text mid" x="705" y="45">blue</text>
+    <rect class="stop ok" x="656" y="81" width="98" height="30" rx="6"></rect>
+    <text class="trk-text mid" x="705" y="101">green</text>
+    <text class="trk-text mid" x="705" y="146">blue/green</text>
+    <circle class="stop" cx="890" cy="68" r="19"></circle>
+    <use class="ic trk-icon" href="#l-clipboard-check" x="881" y="59" width="18" height="18"></use>
+    <text class="trk-text mid" x="890" y="146">verify</text>
+    <circle class="stop ok" cx="1006" cy="40" r="19"></circle>
+    <use class="ic trk-icon ok" href="#l-check" x="997" y="31" width="18" height="18"></use>
+    <text class="trk-text" x="1036" y="45">live</text>
+    <circle class="stop warn" cx="1006" cy="122" r="19"></circle>
+    <use class="ic trk-icon warn" href="#l-undo-2" x="997" y="113" width="18" height="18"></use>
+    <text class="trk-text" x="1036" y="117">rollback,</text>
+    <text class="trk-text" x="1036" y="137">under 1 minute</text>
+  </svg>
+
+  <svg class="tall" viewBox="0 0 338 384" aria-hidden="true">
+    <path class="trk" d="M84 28v144c0 28-38 24-38 52v12c0 28 38 22 38 48"></path>
+    <path class="trk" d="M84 172c0 28 38 24 38 52v12c0 28-38 22-38 48"></path>
+    <path class="trk ok" d="M84 284c0 28-38 24-38 54"></path>
+    <path class="trk warn" d="M84 284c0 28 38 24 38 54"></path>
+    {
+      tall.map((s) => (
+        <>
+          <circle class="stop" cx="84" cy={s.y} r="15" />
+          <use class="ic trk-icon" href={`#${s.icon}`} x="76.5" y={s.y - 7.5} width="15" height="15" />
+          <text class="trk-text" x="176" y={s.y + 6}>{s.label}</text>
+        </>
+      ))
+    }
+    <rect class="stop blue" x="14" y="215" width="64" height="30" rx="6"></rect>
+    <text class="trk-text slot mid" x="46" y="235">blue</text>
+    <rect class="stop ok" x="90" y="215" width="64" height="30" rx="6"></rect>
+    <text class="trk-text slot mid" x="122" y="235">green</text>
+    <text class="trk-text" x="176" y="236">blue/green</text>
+    <circle class="stop" cx="84" cy="284" r="15"></circle>
+    <use class="ic trk-icon" href="#l-clipboard-check" x="76.5" y="276.5" width="15" height="15"></use>
+    <text class="trk-text" x="176" y="290">verify</text>
+    <circle class="stop ok" cx="46" cy="338" r="15"></circle>
+    <use class="ic trk-icon ok" href="#l-check" x="38.5" y="330.5" width="15" height="15"></use>
+    <text class="trk-text mid" x="46" y="372">live</text>
+    <circle class="stop warn" cx="122" cy="338" r="15"></circle>
+    <use class="ic trk-icon warn" href="#l-undo-2" x="114.5" y="330.5" width="15" height="15"></use>
+    <text class="trk-text" x="176" y="333">rollback,</text>
+    <text class="trk-text" x="176" y="354">under 1 minute</text>
+  </svg>
+</div>
+
+<style>
+  .release {
+    container-type: inline-size;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--sunken);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .tall {
+    max-width: 338px;
+  }
+
+  .tall .trk {
+    stroke-width: 3.5;
+  }
+
+  .tall .trk-text {
+    font-size: 16px;
+  }
+
+  .tall .slot {
+    font-size: 14px;
+  }
+
+  @container (min-width: 960px) {
+    .wide {
+      display: block;
+    }
+    .tall {
+      display: none;
+    }
+  }
+</style>
