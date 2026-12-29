@@ -48,7 +48,7 @@ export function resumeText(color: boolean) {
   out.push(
     cmd('whoami'),
     wrap(
-      `DevOps Engineer at ${person.employer}, owning CI/CD, Linux servers and observability for 19 production services. I built a versioned blue/green deployment platform and raised monitoring coverage from 50% to 100%. Full-stack background in Node.js, React and Laravel.`,
+      `DevOps Engineer at ${person.employer}, owning CI/CD, Linux servers and observability for 20+ production services. I built a versioned blue/green deployment platform and raised monitoring coverage from 50% to 100%. Full-stack background in Node.js, React and Laravel.`,
       '',
     ),
   );

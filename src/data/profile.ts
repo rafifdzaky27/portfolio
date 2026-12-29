@@ -37,7 +37,7 @@ export interface Role {
   link?: { href: string; label: string };
 }
 
-// Wording follows the CV of 5 Dec 2026.
+// Wording follows the CV of 29 Dec 2026.
 export const experience: Role[] = [
   {
     title: 'DevOps Engineer',

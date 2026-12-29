@@ -14,7 +14,7 @@ const cards = [
     window: 'About · rafif',
     eyebrow: 'DEVOPS ENGINEER  /  JAKARTA, WIB',
     heading: ['Rafif Dzaky', 'Daniswara'],
-    detail: 'CI/CD, servers and observability for 19 services.',
+    detail: 'CI/CD, servers and observability for 20+ services.',
     panel: 'PRODUCTION  /  2026',
     rows: [
       ['1,500+', 'production deploys in 2026', 'blue'],
@@ -41,7 +41,7 @@ const cards = [
     file: 'og-monitoring.png',
     window: 'Docs · ~/work/monitoring',
     eyebrow: 'CASE STUDY  /  02',
-    heading: ['Observability', 'for 19 services'],
+    heading: ['Observability', 'for 20+ services'],
     detail: 'Metrics, logs and alerts that reach an owner.',
     panel: 'OBSERVABILITY  /  SIGNALS',
     rows: [
