@@ -24,9 +24,9 @@ npm run check:links  # build + verify every internal link and anchor
 | `src/data/ops.ts` | Postmortems, architecture decisions, first-90-days plan |
 | `src/content/work/*.mdx` | Case studies (CI/CD, monitoring, Linux ops, Pit Wall On-Call) |
 | `src/components/os/` | PitOS shell: window, dock, wallpapers, icon sprite |
-| `src/components/diagrams/` | Case-study diagrams |
+| `src/components/diagrams/` | Home page and case-study diagrams |
 | `src/styles/tokens.css` | Colour, type, spacing and motion tokens, dark and light |
-| `src/styles/pitos.css` | Shared PitOS parts: windows, panels, service maps, file lists |
+| `src/styles/pitos.css` | Shared PitOS parts: windows, panels, chips, release tracks |
 | `public/Rafif_Dzaky_Daniswara_Resume.pdf` | Résumé served for View / Download |
 | `pipeline-templates/` | v2 Laravel CI/CD templates (draft; not part of the site build) |
 | `docs/design-rationale.md` | Design decisions |

@@ -1,8 +1,9 @@
 ---
-// PitOS top bar (shell.css .os-topbar): name on the left, section links,
-// Jakarta clock in the middle, and a tray with the status chip, the terminal
-// and the light/dark switch. On phones the dock at the bottom carries the links.
+// PitOS top bar: name on the left, section links, Jakarta clock in the middle,
+// and a tray with the status chip, the terminal and the light/dark switch. On
+// phones the tab bar carries the main links and a menu holds the other three.
 import LogoMark from './LogoMark.astro';
+import { apps, appHref, type AppId } from '../data/apps';
 
 export type Current =
   | 'home'
@@ -19,22 +20,22 @@ interface Props {
 }
 const { current } = Astro.props;
 const onHome = current === 'home';
-const h = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 
-const links = [
-  { href: h('work'), label: 'Work', spy: 'work', page: 'work' },
-  { href: h('pitwall'), label: 'Pit Wall', spy: 'pitwall' },
-  { href: h('experience'), label: 'Experience', spy: 'experience' },
-  { href: '/homelab', label: 'Homelab', page: 'homelab' },
-  { href: '/postmortems', label: 'Notes', page: 'notes' },
-  { href: h('contact'), label: 'Contact', spy: 'contact' },
+const links: { id: AppId; page?: Current }[] = [
+  { id: 'work', page: 'work' },
+  { id: 'projects' },
+  { id: 'experience' },
+  { id: 'homelab', page: 'homelab' },
+  { id: 'notes', page: 'notes' },
+  { id: 'contact' },
 ];
+const menu: AppId[] = ['homelab', 'notes', 'cv'];
 ---
 
 <header class="os-topbar">
   <div class="os-left">
-    <a class="os-item os-brand" href="/" aria-label="Rafif Dzaky Daniswara, home">
-      <LogoMark size={18} />
+    <a class="os-brand" href="/" aria-label="Rafif Dzaky Daniswara, home">
+      <LogoMark size={22} />
       <span>Rafif Dzaky</span>
     </a>
     <nav class="os-nav" aria-label="Primary">
@@ -42,11 +43,11 @@ const links = [
         links.map((l) => (
           <a
             class="os-item"
-            href={l.href}
-            data-spy={onHome ? l.spy : undefined}
-            aria-current={l.page && l.page === current ? 'page' : undefined}
+            href={appHref(l.id, onHome)}
+            data-spy={onHome ? l.id : undefined}
+            aria-current={!onHome && l.page === current ? 'page' : undefined}
           >
-            {l.label}
+            {apps[l.id].label}
           </a>
         ))
       }
@@ -56,14 +57,36 @@ const links = [
   <span class="os-clock"><time data-clock>Jakarta · WIB</time></span>
 
   <div class="os-tray">
-    <a class="oncall" href={h('contact')}>Open to <span class="long">DevOps </span>roles</a>
-    <button class="os-item tray-btn" type="button" data-term-open aria-label="Open the terminal (shortcut: /)" title="Terminal ( / )">
-      <svg width="16" height="16" aria-hidden="true"><use href="#g-term"></use></svg>
+    <a class="chip ok oncall" href={appHref('contact', onHome)}>
+      <svg class="ic" width="14" height="14" aria-hidden="true"><use href="#l-circle-check"></use></svg>Open to DevOps roles
+    </a>
+    <button class="tray-btn" type="button" data-term-open aria-label="Open the terminal (shortcut: /)" title="Terminal ( / )">
+      <svg class="ic" width="18" height="18" aria-hidden="true"><use href="#l-terminal"></use></svg>
     </button>
-    <button class="os-item tray-btn" type="button" data-theme-toggle aria-label="Switch to light theme">
-      <svg class="i-sun" width="16" height="16" aria-hidden="true"><use href="#g-sun"></use></svg>
-      <svg class="i-moon" width="16" height="16" aria-hidden="true"><use href="#g-moon"></use></svg>
+    <button class="tray-btn" type="button" data-theme-toggle aria-label="Switch to light theme">
+      <svg class="ic i-sun" width="18" height="18" aria-hidden="true"><use href="#l-sun"></use></svg>
+      <svg class="ic i-moon" width="18" height="18" aria-hidden="true"><use href="#l-moon"></use></svg>
     </button>
+    <details class="os-menu" data-menu>
+      <summary>
+        Menu
+        <svg class="ic i-open" width="20" height="20" aria-hidden="true"><use href="#l-menu"></use></svg>
+        <svg class="ic i-close" width="20" height="20" aria-hidden="true"><use href="#l-x"></use></svg>
+      </summary>
+      <nav aria-label="More">
+        {
+          menu.map((id) => (
+            <a href={appHref(id, onHome)}>
+              <span class="menu-icon" style={`--app-color:${apps[id].color}`}>
+                <svg class="ic" width="18" height="18" aria-hidden="true"><use href={`#${apps[id].icon}`} /></svg>
+              </span>
+              {apps[id].label}
+              <svg class="ic menu-arrow" width="18" height="18" aria-hidden="true"><use href="#l-arrow-right" /></svg>
+            </a>
+          ))
+        }
+      </nav>
+    </details>
   </div>
 </header>
 
@@ -76,106 +99,98 @@ const links = [
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     height: var(--topbar-h);
-    padding: 0 8px;
-    background: var(--topbar-bg);
-    color: var(--topbar-text);
-    font-size: var(--fs-sm);
+    padding: 0 16px;
+    background: var(--sunken);
+    color: var(--text);
+    font-size: 14px;
   }
 
-  .os-left {
+  .os-left,
+  .os-nav,
+  .os-tray {
     display: flex;
     align-items: center;
-    gap: 2px;
-    min-width: 0;
+  }
+
+  .os-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 8px;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .os-brand :global(.logo-mark) {
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px var(--border-strong);
   }
 
   .os-item {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 24px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 12px;
-    background: transparent;
-    color: var(--topbar-text);
-    font: 500 var(--fs-sm) var(--font);
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 6px;
+    color: var(--text);
     text-decoration: none;
     white-space: nowrap;
-    cursor: pointer;
-    transition: background var(--motion-fast);
   }
 
   .os-item:hover,
+  .tray-btn:hover {
+    background: var(--border);
+  }
+
   .os-item[aria-current] {
-    background: rgba(255, 255, 255, 0.12);
-  }
-
-  .os-item:focus-visible {
-    outline: 2px solid var(--accent-hover);
-    outline-offset: 1px;
-  }
-
-  .os-brand {
-    padding-left: 6px;
-    font-weight: 600;
-  }
-
-  .os-brand :global(.logo-mark) {
-    border-radius: 4px;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
-  }
-
-  .os-nav {
-    display: flex;
-    gap: 2px;
-  }
-
-  .os-nav .os-item {
-    color: #b9c0cb;
-    font-weight: 400;
-  }
-
-  .os-nav .os-item[aria-current] {
-    color: var(--topbar-text);
+    color: var(--accent-text);
     font-weight: 500;
   }
 
   .os-clock {
-    justify-self: center;
     font-variant-numeric: tabular-nums;
     font-weight: 500;
   }
 
   .os-tray {
-    display: flex;
     justify-self: end;
-    align-items: center;
-    gap: 4px;
+    gap: 6px;
   }
 
   .oncall {
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: #73bf69;
-    color: #16181d;
-    font: 600 var(--fs-xs) var(--font);
+    height: 24px;
+    margin-right: 4px;
     text-decoration: none;
-    white-space: nowrap;
   }
 
   .oncall:hover {
-    background: #86cc7d;
+    background: var(--ok-soft);
   }
 
   .tray-btn {
+    display: grid;
+    place-items: center;
     width: 28px;
+    height: 28px;
     padding: 0;
-    justify-content: center;
-    border-radius: 14px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
   }
 
-  .i-moon {
+  .os-topbar :focus-visible {
+    outline-offset: -2px;
+    border-radius: 6px;
+  }
+
+  .i-moon,
+  .os-menu,
+  .os-menu[open] .i-open,
+  .os-menu:not([open]) .i-close {
     display: none;
   }
 
@@ -187,25 +202,79 @@ const links = [
     display: block;
   }
 
-  @media (max-width: 1180px) {
+  @media (max-width: 1240px) {
     .os-nav {
       display: none;
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 760px) {
     .os-topbar {
-      height: 40px;
       grid-template-columns: minmax(0, 1fr) auto;
+      padding: 0 2px 0 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 16px;
     }
-    .os-clock {
+    .os-brand {
+      height: 44px;
+    }
+    .os-clock,
+    .oncall {
       display: none;
     }
-  }
-
-  @media (max-width: 380px) {
-    .oncall .long {
+    .os-tray {
+      gap: 0;
+    }
+    .tray-btn {
+      width: 44px;
+      height: 44px;
+    }
+    .os-menu {
+      display: block;
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+      list-style: none;
+      cursor: pointer;
+    }
+    summary::-webkit-details-marker {
       display: none;
+    }
+    .os-menu nav {
+      position: absolute;
+      inset: 100% 0 auto;
+      border-bottom: 1px solid var(--border);
+      background: var(--sunken);
+      box-shadow: var(--shadow-window);
+    }
+    .os-menu nav a {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 56px;
+      padding: 0 16px;
+      border-top: 1px solid var(--border);
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .menu-icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--app-color);
+      color: #fff;
+    }
+    .menu-arrow {
+      margin-left: auto;
+      color: var(--accent-text);
     }
   }
 </style>
@@ -251,27 +320,17 @@ const links = [
   tick();
   setInterval(tick, 15000);
 
-  // Scroll-spy on the home page: the link for the window in view is marked.
-  const spies = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
-  if (spies.length) {
-    const targets = spies
-      .map((a) => document.getElementById(a.dataset.spy!))
-      .filter((el): el is HTMLElement => !!el);
-    const mark = () => {
-      const mid = window.innerHeight * 0.35;
-      let best: HTMLElement | undefined;
-      for (const t of targets) {
-        const r = t.getBoundingClientRect();
-        if (r.top <= mid && r.bottom >= mid) best = t;
-      }
-      spies.forEach((a) =>
-        a.dataset.spy === best?.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'),
-      );
-    };
-    let raf = 0;
-    window.addEventListener('scroll', () => {
-      if (!raf) raf = requestAnimationFrame(() => ((raf = 0), mark()));
-    }, { passive: true });
-    mark();
+  // Phone menu: close it after a choice, on Esc, and on a tap outside.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  if (menu) {
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (menu.open = false)));
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    });
   }
 </script>

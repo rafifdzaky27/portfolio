@@ -93,7 +93,8 @@ const jsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, '\\
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <Sprite />
-    <Wallpaper />
+    {/* On case studies Monas and the sun stand in the gap under the contents list. */}
+    {current === 'work' ? <Wallpaper monasX={253} sunX={333} /> : <Wallpaper />}
     <Header current={current} />
     <main id="main" class:list={['desk', deskClass]}>
       <slot />

@@ -24,13 +24,13 @@ export const builtNow: LabItem[] = [
     name: 'Proxmox VE + Terraform',
     state: 'live',
     summary:
-      'One Lenovo ThinkCentre M920s (Intel Core i5-8500, 6 cores, 32 GB RAM, NVMe). VMs are cloned from an Ubuntu template by Terraform.',
+      'One Lenovo ThinkCentre M920s (Intel Core i5-8500, 6 cores, 32 GB RAM, NVMe). Terraform clones the VMs from an Ubuntu template. The three newest were cloned by hand and still have to be imported.',
   },
   {
     id: '—',
-    name: 'Ansible from WSL',
+    name: 'Ansible',
     state: 'live',
-    summary: 'Ansible roles configure every VM Terraform creates. Secrets live in Ansible Vault.',
+    summary: 'Roles for DNS, the proxy, Jellyfin, monitoring and most of the apps. Secrets live in Ansible Vault.',
   },
   {
     id: 'P02',
@@ -42,7 +42,7 @@ export const builtNow: LabItem[] = [
     id: 'P03',
     name: 'Tailscale + WireGuard',
     state: 'live',
-    summary: 'A Tailscale subnet router for my devices, with WireGuard as a second path that does not depend on one vendor.',
+    summary: 'A Tailscale subnet router brings my devices into the lab. WireGuard runs too, but behind CGNAT it cannot be reached from outside, so it is not a real fallback yet.',
   },
   {
     id: 'P04',
@@ -56,6 +56,25 @@ export const builtNow: LabItem[] = [
     state: 'live',
     summary:
       'In an unprivileged LXC container with Intel Quick Sync passed through. It reads media read-only, and egress rules allow only the internet, DNS and one internal service.',
+  },
+  {
+    id: 'P10',
+    name: 'Monitoring and alerts',
+    state: 'partial',
+    summary:
+      'Since 28 December 2026: Prometheus, Alertmanager and Grafana on their own VM. Grafana Alloy pushes metrics from the guests, and alerts go to Telegram. Logs in Loki are the next step.',
+  },
+  {
+    id: 'app',
+    name: 'Homelab dashboard',
+    state: 'live',
+    summary: 'My own status page for the lab, private. It reads the same alert rules that send the notifications, so the two cannot disagree.',
+  },
+  {
+    id: 'ops',
+    name: 'Isolated coding VM',
+    state: 'live',
+    summary: 'A VM for Claude Code sessions. Its firewall allows the internet, DNS and metrics, and blocks the rest of the home network. I tested that from inside the VM.',
   },
   {
     id: 'site',
@@ -73,7 +92,13 @@ export const builtNow: LabItem[] = [
     id: 'app',
     name: 'Warta Fajar',
     state: 'live',
-    summary: 'An automated morning newspaper. Its own VM from Terraform, configured by Ansible, served by nginx.',
+    summary: 'An automated newspaper on its own VM, served by nginx. New editions have been paused since 28 December 2026; the archive stays online.',
+  },
+  {
+    id: 'app',
+    name: 'Epigraph',
+    state: 'live',
+    summary: 'My reading companion. Private: Cloudflare Access asks for a login before any request reaches the app.',
   },
   {
     id: 'app',
@@ -82,23 +107,17 @@ export const builtNow: LabItem[] = [
     summary: 'A public app behind the Cloudflare Tunnel, with a nightly restic backup and a weekly restore test.',
   },
   {
-    id: 'app',
-    name: 'SparkyFitness',
-    state: 'live',
-    summary: 'A private app, not published to the internet, with a nightly restic backup and a weekly restore test.',
-  },
-  {
     id: 'P14',
     name: 'Backups',
     state: 'partial',
     summary:
-      'Nightly restic backups for Pit Wall, openGym and SparkyFitness, each with a scheduled weekly restore test, plus vzdump. The copies are still on the same host; off-site is not done.',
+      'Nightly restic backups for Pit Wall and openGym, each with a weekly restore test. Pit Wall also has a copy off-site. openGym does not yet, and some guests have no backup at all.',
   },
   {
     id: 'P18',
     name: 'Public apps through Cloudflare Tunnel',
-    state: 'partial',
-    summary: 'The tunnel runs and carries the public apps. Cloudflare Access is not used yet.',
+    state: 'live',
+    summary: 'Each app has its own tunnel, so one failing does not take the others down. Cloudflare Access guards the private one.',
   },
 ];
 
@@ -141,6 +160,13 @@ export const notes: Note[] = [
     cause: 'Group membership is evaluated at login; the existing session did not have the new group.',
     lesson: 'Start a new login session (or use newgrp) after changing group membership.',
   },
+  {
+    title: 'A scheduled job froze the proxy VM',
+    state: 'resolved',
+    symptom: 'On 29 December 2026 this site was down for 11 minutes. The VM answered ping, but SSH timed out.',
+    cause: 'A scheduled firmware metadata refresh needed more memory than the small VM had left, and there was no swap. A monitoring agent installed the day before had reduced the margin.',
+    lesson: 'Steady free memory says nothing about scheduled jobs. Check the peak of the timers before adding an agent to a small VM.',
+  },
 ];
 
 export interface MapNode {
@@ -164,6 +190,7 @@ export interface MapEntry {
 export const labMap: { entries: MapEntry[]; host: MapZone[] } = {
   entries: [
     { who: 'Visitors', path: 'Cloudflare Tunnel', how: 'HTTPS' },
+    { who: 'Me, from any browser', path: 'Cloudflare Access', how: 'login in front of Epigraph' },
     { who: 'Family', path: 'Tailscale Funnel', how: 'HTTPS' },
     { who: 'My devices', path: 'Tailscale tailnet', how: 'private' },
     { who: 'GitHub Actions', path: 'Tailscale tailnet', how: 'deploys: one host, SSH only' },
@@ -176,7 +203,7 @@ export const labMap: { entries: MapEntry[]; host: MapZone[] } = {
         { name: 'AdGuard Home', note: 'primary DNS' },
         { name: 'Pi-hole', note: 'secondary DNS' },
         { name: 'Tailscale subnet router' },
-        { name: 'WireGuard' },
+        { name: 'WireGuard', note: 'home network only, for now' },
         { name: 'Caddy', note: 'reverse proxy, internal TLS' },
       ],
     },
@@ -186,15 +213,21 @@ export const labMap: { entries: MapEntry[]; host: MapZone[] } = {
       nodes: [
         { name: 'This portfolio' },
         { name: 'Pit Wall On-Call' },
-        { name: 'Warta Fajar' },
+        { name: 'Epigraph', note: 'private, behind a login' },
         { name: 'openGym' },
-        { name: 'SparkyFitness', note: 'private' },
+        { name: 'Warta Fajar', note: 'archive only, new editions paused' },
+        { name: 'Jellyfin', note: 'unprivileged LXC, Intel Quick Sync' },
       ],
     },
     {
-      key: 'media',
-      label: 'Media',
-      nodes: [{ name: 'Jellyfin', note: 'unprivileged LXC, Intel Quick Sync' }],
+      key: 'ops',
+      label: 'Operations',
+      nodes: [
+        { name: 'Prometheus + Alertmanager', note: 'alerts to Telegram' },
+        { name: 'Grafana' },
+        { name: 'Homelab dashboard', note: 'private' },
+        { name: 'Coding VM', note: 'cut off from the home network' },
+      ],
     },
   ],
 };
@@ -223,7 +256,7 @@ export const roadmap: Phase[] = [
       { id: 'P02', name: 'AdGuard Home DNS filtering', state: 'live', why: 'Local DNS and filtering.' },
       { id: 'P02B', name: 'Pi-hole as a second resolver', state: 'live', why: 'What DNS redundancy actually requires.' },
       { id: 'P03', name: 'Tailscale remote access', state: 'live', why: 'Reach the lab without inbound ports.' },
-      { id: 'P03B', name: 'Manual WireGuard fallback', state: 'live', why: 'An access path that does not depend on one vendor.' },
+      { id: 'P03B', name: 'Manual WireGuard fallback', state: 'partial', why: 'It runs, but CGNAT blocks it from outside, so Tailscale is still the only way in.' },
       { id: 'P04', name: 'Caddy reverse proxy, DNS, internal TLS', state: 'live', why: 'Named services behind one proxy.' },
     ],
   },
@@ -236,17 +269,17 @@ export const roadmap: Phase[] = [
       { id: 'P07B', name: 'Vaultwarden password manager', state: 'planned', why: 'Secrets handling for a personal service.' },
       { id: 'P08', name: 'Immich photo platform', state: 'planned', why: 'Resource and storage planning.' },
       { id: 'P09', name: 'Home Assistant + power monitoring', state: 'planned', why: 'Failure domains at home.' },
-      { id: 'P09B', name: 'Homepage dashboard as config-as-code', state: 'planned', why: 'A service directory kept in Git.' },
+      { id: 'P09B', name: 'Homepage dashboard as config-as-code', state: 'live', why: 'Generated by Ansible. My own dashboard now runs next to it.' },
     ],
   },
   {
     phase: '3 · Platform engineering',
     items: [
-      { id: 'P10', name: 'Prometheus, Grafana, Loki', state: 'planned', why: 'Metrics, logs and alerting for the lab itself (separate from my work monitoring).' },
+      { id: 'P10', name: 'Prometheus, Grafana, Loki', state: 'partial', why: 'Metrics, dashboards and alerts run; logs in Loki are next. Separate from my work monitoring.' },
       { id: 'P11', name: 'Gitea + self-hosted CI runner', state: 'planned', why: 'A CI runner on infrastructure I control.' },
       { id: 'P12', name: 'Three-node k3s cluster', state: 'planned', why: 'Orchestration and failure tests. All nodes share one host, so no physical HA.' },
       { id: 'P13', name: 'GitOps with Argo CD', state: 'planned', why: 'Declarative deploys and drift reconciliation.' },
-      { id: 'P14', name: '3-2-1 backups', state: 'partial', why: 'Local backups with restore tests run; the off-site copy is not done.' },
+      { id: 'P14', name: '3-2-1 backups', state: 'partial', why: 'Backups with restore tests run for two apps, and one has an off-site copy. The rest is open.' },
     ],
   },
   {
@@ -255,7 +288,7 @@ export const roadmap: Phase[] = [
       { id: 'P15', name: 'DevSecOps pass: Trivy, gitleaks, Vault', state: 'planned', why: 'Scanning and secrets, and the difference between a scan and a gate.' },
       { id: 'P16', name: 'OPNsense + VLAN segmentation', state: 'planned', why: 'Network zones and firewall policy.' },
       { id: 'P17', name: 'Isolated AD + Kali lab (elective)', state: 'planned', why: 'Authorized security learning in an isolated environment.' },
-      { id: 'P18', name: 'Public app via Cloudflare Tunnel + Access', state: 'partial', why: 'The tunnel runs; Access is not used yet.' },
+      { id: 'P18', name: 'Public app via Cloudflare Tunnel + Access', state: 'live', why: 'Public apps go through tunnels, and Access guards the private one.' },
     ],
   },
   {

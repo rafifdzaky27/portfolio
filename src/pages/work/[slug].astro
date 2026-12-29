@@ -2,6 +2,9 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Window from '../../components/os/Window.astro';
+import StopHeading from '../../components/StopHeading.astro';
+import DeployNumbers from '../../components/DeployNumbers.astro';
+import { stopIcon } from '../../data/stops';
 import { person } from '../../data/profile';
 
 export async function getStaticPaths() {
@@ -18,9 +21,9 @@ interface Props {
 }
 
 const { entry, next } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const stops = headings.filter((h) => h.depth === 2);
 const d = entry.data;
-const index = String(d.order).padStart(2, '0');
 const seo = {
   'ci-cd': {
     title: 'CI/CD and a blue/green deployment platform',
@@ -61,192 +64,493 @@ const socialImage = {
   ogType="article"
   current="work"
 >
-  <Window title={`Docs · ~/work/${entry.id}`} as="p" id="top" bodyClass="page-top">
-    <p class="meta crumbs"><a href="/#work">Work</a> <span aria-hidden="true">/</span> {index} · {d.kicker}</p>
-    <h1>{d.title}</h1>
-    <p class="lede">{d.summary}</p>
-
-    <dl class="facts panel">
-      <div><dt>Context</dt><dd>{d.context}</dd></div>
+  <Window title="Work" as="p" id="top" bodyClass="case-top">
+    <div class="case-lead">
+      <p class="crumbs"><a href="/#work">Work</a> <span aria-hidden="true">/</span> {d.kicker}</p>
+      <h1>{d.title}</h1>
+      <p class="case-intro">{d.summary}</p>
+    </div>
+    {
+      entry.id === 'ci-cd' ? (
+        <DeployNumbers />
+      ) : (
+        <dl class="glance" aria-label="At a glance">
+          {d.glance.map((g) => (
+            <div>
+              <dt>{g.k}</dt>
+              <dd>{g.v}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+    <dl class="facts">
+      {d.context && <div><dt>Context</dt><dd>{d.context}</dd></div>}
+      <div><dt>Role</dt><dd>{d.role}</dd></div>
       <div><dt>Period</dt><dd>{d.period}</dd></div>
-      <div class="wide"><dt>Role</dt><dd>{d.role}</dd></div>
-      <div class="wide">
-        <dt>Stack</dt>
-        <dd>
-          <ul class="stack">{d.stack.map((s) => <li>{s}</li>)}</ul>
-        </dd>
-      </div>
+      <div><dt>Stack</dt><dd>{d.stack.join(', ')}</dd></div>
     </dl>
   </Window>
 
-  <Window title="Case study" as="p" id="case" bodyClass="pad">
-    <div class="grid">
-      <article class="prose">
-        <Content />
-      </article>
-
-      <aside class="glance panel" aria-label="At a glance">
-        <p class="kicker">At a glance</p>
-        <dl>
+  <div class="case-grid">
+    <Window title="On this page" as="p" id="contents" app="contents" class="toc" quiet>
+      <nav aria-label="On this page">
+        <ol>
           {
-            d.glance.map((g) => (
-              <div>
-                <dt>{g.k}</dt>
-                <dd>{g.v}</dd>
-              </div>
+            stops.map((h) => (
+              <li>
+                <a href={`#${h.slug}`} data-toc={h.slug}>
+                  <span class="toc-stop" aria-hidden="true">
+                    <svg class="ic" width="15" height="15"><use href={`#${stopIcon(h.slug)}`} /></svg>
+                  </span>
+                  {h.text}
+                </a>
+              </li>
             ))
           }
-        </dl>
-        <p class="glance-cta">
-          Questions about this work?<br />
-          <a href={`mailto:${person.email}`}>{person.email}</a>
-        </p>
-      </aside>
-    </div>
-  </Window>
+        </ol>
+      </nav>
+    </Window>
 
-  <nav class="next window" aria-label="Next case study">
-    <a class="next-link" href={`/work/${next.id}`}>
-      <span class="meta">Next case · {String(next.data.order).padStart(2, '0')} · {next.data.kicker}</span>
-      <span class="next-title">{next.data.title} →</span>
-    </a>
-  </nav>
+    <Window title={d.kicker} as="p" id="case" icon="l-file-text" bodyClass="case-body">
+      <article class="prose rail">
+        <Content components={{ h2: StopHeading }} />
+      </article>
+    </Window>
+
+    <nav class="next window" aria-label="Next case study">
+      <a href={`/work/${next.id}`}>
+        <span class="next-title">{next.data.title}</span>
+        <svg class="ic" width="28" height="28" aria-hidden="true"><use href="#l-arrow-right"></use></svg>
+        <span class="next-label">Next case study</span>
+      </a>
+    </nav>
+  </div>
 </Base>
 
 <style>
+  /* ---------- top window ---------- */
+  :global(.case-top) {
+    display: grid;
+    grid-template-columns: minmax(0, 564fr) minmax(0, 604fr);
+    align-items: center;
+    gap: 28px 48px;
+    padding: 28px 32px 0;
+  }
+
+  .crumbs {
+    color: var(--muted);
+  }
+
   .crumbs a {
     color: var(--accent-text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .crumbs span {
+    margin: 0 6px;
+  }
+
+  .case-lead h1 {
+    margin-top: 18px;
+    font-size: 50px;
+    font-weight: 700;
+    line-height: 53px;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .case-intro {
+    margin-top: 18px;
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .glance {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--sunken);
+  }
+
+  .glance div {
+    padding: 20px 24px;
+  }
+
+  .glance div + div {
+    border-top: 1px solid var(--border);
+  }
+
+  .glance dt {
+    color: var(--muted);
+  }
+
+  .glance dd {
+    margin-top: 4px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
   }
 
   .facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: var(--s-4) var(--s-6);
-    width: 100%;
-    max-width: 60rem;
-    margin-top: var(--s-2);
-    padding: var(--s-4) var(--s-5);
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 6px 36px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+    line-height: 22px;
   }
 
-  .facts .wide {
-    grid-column: 1 / -1;
+  .facts div {
+    display: flex;
+    gap: 11px;
   }
 
   .facts dt {
-    font: 500 0.72rem / 1.4 var(--font-mono);
-    letter-spacing: 0.01em;
-    text-transform: none;
     color: var(--muted);
   }
 
   .facts dd {
-    margin-top: var(--s-1);
+    font-weight: 500;
   }
 
-  .stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
+  /* ---------- contents, article, next ---------- */
+  .case-grid {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 296px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+
+  .case-grid :global(.toc) {
+    position: sticky;
+    top: calc(var(--topbar-h) + 24px);
+    max-height: calc(100vh - var(--topbar-h) - var(--dock-h) - 48px);
+    grid-template-rows: var(--titlebar-h) minmax(0, 1fr);
+  }
+
+  .case-grid :global(.toc .window-body) {
+    overflow-y: auto;
+  }
+
+  nav[aria-label='On this page'] ol {
+    margin: 0;
+    padding: 12px 15px;
     list-style: none;
   }
 
-  .stack li {
-    padding: 1px 8px;
-    border-radius: var(--radius-sm);
-    background: var(--sunken);
-    font: 400 var(--fs-sm) / 1.6 var(--mono);
+  nav[aria-label='On this page'] li {
+    position: relative;
   }
 
-  .grid {
+  nav[aria-label='On this page'] li + li::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 15px;
+    width: 2px;
+    height: 100%;
+    background: var(--muted);
+  }
+
+  [data-toc] {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    font-size: 16px;
+    line-height: 20px;
+    text-decoration: none;
+  }
+
+  [data-toc]:hover {
+    color: var(--accent-text);
+  }
+
+  .toc-stop {
     display: grid;
-    grid-template-columns: minmax(0, var(--measure)) 17rem;
-    justify-content: space-between;
-    gap: var(--s-7);
-    align-items: start;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+    background: var(--raised);
+    color: var(--text);
   }
 
-  .prose > :global(h2:first-child) {
-    margin-top: 0;
-  }
-
-  .glance {
-    position: sticky;
-    top: calc(var(--topbar-h) + 20px);
-    padding: var(--s-4);
-  }
-
-  .glance dl {
-    margin-top: var(--s-3);
-  }
-
-  .glance dl div + div {
-    margin-top: var(--s-4);
-  }
-
-  .glance dt {
+  [data-toc].current {
     font-weight: 600;
   }
 
-  .glance dd {
-    margin-top: var(--s-1);
-    line-height: 1.5;
-    color: var(--muted);
+  [data-toc].current .toc-stop,
+  .rail :global(.rail-stop.current) {
+    border-color: var(--accent-text);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
-  .glance-cta {
-    margin-top: var(--s-5);
-    padding-top: var(--s-4);
-    border-top: var(--hair) dashed var(--border-strong);
-    font-size: 0.9rem;
-    color: var(--muted);
-    overflow-wrap: anywhere;
+  :global(.case-body) {
+    padding: 40px 24px 24px;
   }
 
-  .glance-cta a {
-    color: var(--accent-text);
+  .rail {
+    position: relative;
+    max-width: none;
+    padding: 0 0 16px 114px;
+    font-size: 17px;
+    line-height: 28px;
+  }
+
+  .rail::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: 0;
+    left: 44px;
+    width: 4px;
+    background: var(--muted);
+  }
+
+  .rail > :global(*) {
+    max-width: 680px;
+  }
+
+  .rail > :global(.wide-block) {
+    max-width: none;
+    margin-left: -114px;
+  }
+
+  .rail > :global(h2) {
+    position: relative;
+    margin-top: 56px;
+    padding-top: 3px;
+    font-size: 28px;
+    line-height: 34px;
+    scroll-margin-top: calc(var(--topbar-h) + 24px);
+  }
+
+  .rail > :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .rail :global(.rail-stop) {
+    position: absolute;
+    top: 0;
+    left: -88px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+    background: var(--raised);
+    color: var(--text);
+  }
+
+  /* number on the left, what it measures on the right */
+  .rail :global(.results-table thead) {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .rail :global(.results-table table) {
+    border-top: 1px solid var(--border);
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .rail :global(.results-table td) {
+    padding: 13px 24px 13px 0;
+  }
+
+  .rail :global(.results-table td:first-child) {
+    width: 224px;
+  }
+
+  .rail :global(.results-table td:last-child) {
+    padding-right: 0;
+  }
+
+  .rail :global(.results-table tr:last-child td) {
+    border-bottom: 0;
   }
 
   .next {
     display: block;
+    grid-column: 2;
   }
 
-  .next-link {
+  .next a {
     display: grid;
-    gap: var(--s-2);
-    padding: var(--s-4) var(--s-5);
-    border-radius: var(--radius-window);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 24px;
+    padding: 24px 31px;
+    border-radius: 9px;
     text-decoration: none;
   }
 
-  .next-link:hover .next-title {
+  .next-title,
+  .next .ic {
     color: var(--accent-text);
   }
 
   .next-title {
-    font-size: var(--fs-lg);
+    font-size: 26px;
     font-weight: 600;
-    line-height: var(--leading-snug);
+    line-height: 34px;
   }
 
-  @media (max-width: 60rem) {
-    .grid {
+  .next-label {
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  .next a:hover .next-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 1100px) {
+    .case-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-5);
     }
-    .glance {
-      position: static;
-      order: -1;
-    }
-    .glance dl {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-      gap: var(--s-4);
-    }
-    .glance dl div + div {
-      margin-top: 0;
-    }
-    .glance-cta {
+    .case-grid :global(.toc) {
       display: none;
+    }
+    .next {
+      grid-column: 1;
+    }
+    .case-lead h1 {
+      font-size: 40px;
+      line-height: 44px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    :global(.case-top) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 760px) {
+    :global(.case-top) {
+      gap: 20px;
+      padding: 16px 16px 0;
+    }
+    .case-lead h1 {
+      margin-top: 12px;
+      font-size: 32px;
+      line-height: 36px;
+    }
+    .case-intro {
+      margin-top: 12px;
+      font-size: 17px;
+      line-height: 26px;
+    }
+    .glance div {
+      padding: 14px 16px;
+    }
+    .glance dd {
+      font-size: 18px;
+      line-height: 25px;
+    }
+    .facts {
+      display: grid;
+      gap: 10px;
+    }
+    .facts dt {
+      flex: 0 0 60px;
+    }
+    .case-grid {
+      gap: 16px;
+    }
+    :global(.case-body) {
+      padding: 20px 16px 16px;
+    }
+    .rail {
+      padding: 0;
+      line-height: 27px;
+    }
+    .rail::before {
+      display: none;
+    }
+    .rail > :global(.wide-block) {
+      margin-left: 0;
+    }
+    .rail > :global(h2) {
+      display: flex;
+      gap: 12px;
+      margin-top: 44px;
+      padding: 0;
+      font-size: 24px;
+      line-height: 30px;
+    }
+    .rail :global(.rail-stop) {
+      position: static;
+      flex: none;
+      width: 32px;
+      height: 32px;
+    }
+    .rail :global(.rail-stop .ic) {
+      width: 15px;
+      height: 15px;
+    }
+    .rail :global(.results-table td) {
+      display: block;
+      width: auto;
+      padding: 0 0 12px;
+    }
+    .rail :global(.results-table td:first-child) {
+      width: auto;
+      padding: 12px 0 2px;
+      border-bottom: 0;
+    }
+    .next a {
+      padding: 16px;
+    }
+    .next-title {
+      font-size: 20px;
+      line-height: 27px;
     }
   }
 </style>
+
+<script>
+  // Mark the section being read, in the contents list and on the track.
+  const stops = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
+  const entries = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  if (stops.length) {
+    const mark = () => {
+      const line = window.innerHeight * 0.4;
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const passed = stops.filter((s) => s.getBoundingClientRect().top <= line);
+      const here = (atEnd ? stops.at(-1) : passed.at(-1) ?? stops[0])!.dataset.stop;
+      stops.forEach((s) => s.classList.toggle('current', s.dataset.stop === here));
+      entries.forEach((a) => {
+        const on = a.dataset.toc === here;
+        if (on && !a.classList.contains('current')) a.scrollIntoView({ block: 'nearest' });
+        a.classList.toggle('current', on);
+        if (on) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    let queued = 0;
+    window.addEventListener('scroll', () => {
+      if (!queued) queued = requestAnimationFrame(() => ((queued = 0), mark()));
+    }, { passive: true });
+    mark();
+  }
+</script>

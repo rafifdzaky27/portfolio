@@ -1,0 +1,179 @@
+---
+// A release before and after the platform. On wide screens the "After" track
+// continues the line that runs beside the article. The narrow version stacks
+// the steps. Screen readers get the two lists.
+const before = [
+  { label: 'open SSH', icon: 'l-terminal' },
+  { label: 'git pull', icon: 'l-git-pull-request-arrow', code: true },
+  { label: 'build by hand', icon: 'l-hammer' },
+  { label: 'restart', icon: 'l-rotate-cw' },
+].map((s, i) => ({ ...s, x: 170 + i * 210, y: 70 + i * 84 }));
+const after = [
+  { label: 'pull request', icon: 'l-git-pull-request' },
+  { label: 'guarded run', icon: 'l-shield-check' },
+  { label: 'build and scan', icon: 'l-package-search' },
+].map((s, i) => ({ ...s, x: 130 + i * 126, y: 432 + i * 48 }));
+---
+
+<figure class="ba wide-block">
+  <div class="visually-hidden">
+    <p>Before, every step by hand:</p>
+    <ol>{before.map((s) => <li>{s.label}</li>)}</ol>
+    <p>After:</p>
+    <ol>
+      {after.map((s) => <li>{s.label}</li>)}
+      <li>blue/green</li>
+      <li>verify</li>
+      <li>live, or rollback</li>
+    </ol>
+  </div>
+
+  <svg class="wide" viewBox="0 0 912 388" aria-hidden="true">
+    <rect class="bg" x=".5" y=".5" width="911" height="387" rx="8"></rect>
+    <text class="title" x="88" y="42">Before</text>
+    <path class="trk hand" d="M190 90h38m132 0h-38m78 0h38m132 0h-38m78 0h38m132 0h-38"></path>
+    {
+      before.map((s) => (
+        <>
+          <rect class="stop" x={s.x - 19} y="71" width="38" height="38" rx="6" />
+          <use class="ic trk-icon" href={`#${s.icon}`} x={s.x - 9} y="81" width="18" height="18" />
+          <text class:list={['trk-text mid', { code: s.code }]} x={s.x} y="139">{s.label}</text>
+        </>
+      ))
+    }
+    {[263, 473, 683].map((x) => <use class="ic trk-icon hand" href="#l-hand" x={x} y="78" width="24" height="24" />)}
+    <path class="rule" d="M88 176.5H888"></path>
+    <text class="title" x="88" y="216">After</text>
+    <path class="trk" d="M46 0v236c0 26 14 40 40 40h354c22 0 22-28 44-28h92c22 0 22 28 44 28h44"></path>
+    <path class="trk" d="M440 276c22 0 22 28 44 28h92c22 0 22-28 44-28"></path>
+    <path class="trk ok" d="M664 276c48 0 48-28 96-28"></path>
+    <path class="trk warn" d="M664 276c48 0 48 48 96 48"></path>
+    {
+      after.map((s) => (
+        <>
+          <circle class="stop" cx={s.x} cy="276" r="19" />
+          <use class="ic trk-icon" href={`#${s.icon}`} x={s.x - 9} y="267" width="18" height="18" />
+          <text class="trk-text mid" x={s.x} y="355">{s.label}</text>
+        </>
+      ))
+    }
+    <rect class="stop blue" x="485" y="233" width="90" height="30" rx="6"></rect>
+    <text class="trk-text mid" x="530" y="253">blue</text>
+    <rect class="stop ok" x="485" y="289" width="90" height="30" rx="6"></rect>
+    <text class="trk-text mid" x="530" y="309">green</text>
+    <text class="trk-text mid" x="530" y="355">blue/green</text>
+    <circle class="stop" cx="664" cy="276" r="19"></circle>
+    <use class="ic trk-icon" href="#l-clipboard-check" x="655" y="267" width="18" height="18"></use>
+    <text class="trk-text mid" x="664" y="355">verify</text>
+    <circle class="stop ok" cx="776" cy="248" r="19"></circle>
+    <use class="ic trk-icon ok" href="#l-check" x="767" y="239" width="18" height="18"></use>
+    <text class="trk-text" x="806" y="253">live</text>
+    <circle class="stop warn" cx="776" cy="324" r="19"></circle>
+    <use class="ic trk-icon warn" href="#l-undo-2" x="767" y="315" width="18" height="18"></use>
+    <text class="trk-text" x="806" y="329">rollback</text>
+  </svg>
+
+  <svg class="tall" viewBox="0 0 338 740" aria-hidden="true">
+    <text class="title" x="20" y="36">Before</text>
+    <path class="trk hand" d="M84 88v8m0 34v8m0 34v8m0 34v8m0 34v8m0 34v8"></path>
+    {
+      before.map((s) => (
+        <>
+          <rect class="stop" x="69" y={s.y - 15} width="30" height="30" rx="6" />
+          <use class="ic trk-icon" href={`#${s.icon}`} x="76.5" y={s.y - 7.5} width="15" height="15" />
+          <text class:list={['trk-text', { code: s.code }]} x="176" y={s.y + 6}>{s.label}</text>
+        </>
+      ))
+    }
+    {[112, 196, 280].map((y) => <use class="ic trk-icon hand" href="#l-hand" x="74" y={y - 9} width="20" height="20" />)}
+    <path class="rule" d="M20 356.5H318"></path>
+    <text class="title" x="20" y="396">After</text>
+    <g transform="translate(0 356)">
+      <path class="trk" d="M84 76v96c0 28-38 24-38 52v12c0 28 38 22 38 48"></path>
+      <path class="trk" d="M84 172c0 28 38 24 38 52v12c0 28-38 22-38 48"></path>
+      <path class="trk ok" d="M84 284c0 28-38 24-38 54"></path>
+      <path class="trk warn" d="M84 284c0 28 38 24 38 54"></path>
+      <rect class="stop blue" x="14" y="215" width="64" height="30" rx="6"></rect>
+      <text class="trk-text slot mid" x="46" y="235">blue</text>
+      <rect class="stop ok" x="90" y="215" width="64" height="30" rx="6"></rect>
+      <text class="trk-text slot mid" x="122" y="235">green</text>
+      <text class="trk-text" x="176" y="236">blue/green</text>
+      <circle class="stop" cx="84" cy="284" r="15"></circle>
+      <use class="ic trk-icon" href="#l-clipboard-check" x="76.5" y="276.5" width="15" height="15"></use>
+      <text class="trk-text" x="176" y="290">verify</text>
+      <circle class="stop ok" cx="46" cy="338" r="15"></circle>
+      <use class="ic trk-icon ok" href="#l-check" x="38.5" y="330.5" width="15" height="15"></use>
+      <text class="trk-text mid" x="46" y="372">live</text>
+      <circle class="stop warn" cx="122" cy="338" r="15"></circle>
+      <use class="ic trk-icon warn" href="#l-undo-2" x="114.5" y="330.5" width="15" height="15"></use>
+      <text class="trk-text" x="176" y="344">rollback</text>
+    </g>
+    {
+      after.map((s) => (
+        <>
+          <circle class="stop" cx="84" cy={s.y} r="15" />
+          <use class="ic trk-icon" href={`#${s.icon}`} x="76.5" y={s.y - 7.5} width="15" height="15" />
+          <text class="trk-text" x="176" y={s.y + 6}>{s.label}</text>
+        </>
+      ))
+    }
+  </svg>
+</figure>
+
+<style>
+  .ba {
+    container-type: inline-size;
+    position: relative;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .bg {
+    fill: var(--sunken);
+    stroke: var(--border);
+  }
+
+  .tall {
+    max-width: 400px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--sunken);
+  }
+
+  .title {
+    fill: var(--text);
+    font: 600 20px var(--font);
+  }
+
+  .rule {
+    stroke: var(--border-strong);
+  }
+
+  .tall .trk {
+    stroke-width: 3.5;
+  }
+
+  .tall .trk-text {
+    font-size: 16px;
+  }
+
+  .tall .slot {
+    font-size: 14px;
+  }
+
+  @container (min-width: 720px) {
+    .wide {
+      display: block;
+    }
+    .tall {
+      display: none;
+    }
+  }
+</style>

@@ -1,76 +1,76 @@
 ---
-// PitOS dock (shell.css .dock) as site navigation. On the home page the
-// running dot follows the window in view; elsewhere it marks the current page.
+// PitOS dock as site navigation: a floating bar at the bottom of the screen, and
+// a full-width tab bar with five items on phones. The page keeps space for it
+// (--dock-h in tokens.css), so it never covers the end of the content.
 import type { Current } from '../Header.astro';
+import { apps, appHref, type AppId } from '../../data/apps';
 
 interface Props {
   current: Current;
 }
 const { current } = Astro.props;
 const onHome = current === 'home';
-const h = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 
-const items = [
-  { href: h('about'), label: 'About', icon: 'i-home', color: 'var(--app-phone)', spy: 'about' },
-  { href: h('work'), label: 'Work', icon: 'i-monitoring', color: 'var(--app-monitoring)', spy: 'work', page: 'work' },
-  { href: h('pitwall'), label: 'Pit Wall', icon: 'i-browser', color: 'var(--app-browser)', spy: 'pitwall' },
-  { href: h('experience'), label: 'Experience', icon: 'i-files', color: 'var(--app-files)', spy: 'experience', phone: false },
-  { href: '/homelab', label: 'Homelab', icon: 'i-deploys', color: 'var(--app-deploys)', page: 'homelab' },
-  { href: '/postmortems', label: 'Notes', icon: 'i-incident', color: 'var(--app-incident)', page: 'notes', phone: false },
-  { href: h('contact'), label: 'Contact', icon: 'i-chat', color: 'var(--app-chat)', spy: 'contact' },
+const items: { id: AppId; page?: Current[]; phone: boolean }[] = [
+  { id: 'about', phone: true },
+  { id: 'work', page: ['work'], phone: true },
+  { id: 'projects', phone: true },
+  { id: 'experience', phone: true },
+  { id: 'homelab', page: ['homelab'], phone: false },
+  { id: 'notes', page: ['notes', 'status', 'research'], phone: false },
+  { id: 'contact', phone: true },
+  { id: 'cv', page: ['resume'], phone: false },
 ];
 ---
 
 <nav class="dock" aria-label="Dock">
   <ul>
     {
-      items.map((i) => (
-        <li class:list={{ 'no-phone': i.phone === false }}>
-          <a
-            class:list={['dock-item', { running: !onHome && i.page === current }]}
-            href={i.href}
-            data-dock-spy={onHome ? i.spy : undefined}
-            aria-current={!onHome && i.page === current ? 'page' : undefined}
-          >
-            <svg class="app-icon" width="44" height="44" style={`--app-color:${i.color}`} aria-hidden="true">
-              <use href={`#${i.icon}`}></use>
-            </svg>
-            <span class="dock-label">{i.label}</span>
-          </a>
-        </li>
-      ))
+      items.map(({ id, page, phone }) => {
+        const here = !onHome && page?.includes(current);
+        return (
+          <>
+            {id === 'cv' && <li class="dock-sep" aria-hidden="true" />}
+            <li class:list={{ 'no-phone': !phone }}>
+              <a
+                class:list={['dock-item', { running: here || (onHome && id === 'about') }]}
+                href={appHref(id, onHome)}
+                data-dock-spy={onHome && id !== 'cv' ? id : undefined}
+                aria-current={here ? 'page' : undefined}
+              >
+                <span class="dock-icon" style={`--app-color:${apps[id].color}`}>
+                  <svg class="ic" width="20" height="20" aria-hidden="true">
+                    <use href={`#${apps[id].icon}`} />
+                  </svg>
+                </span>
+                <span class="dock-label">{apps[id].label}</span>
+              </a>
+            </li>
+          </>
+        );
+      })
     }
-    <li class="dock-sep" aria-hidden="true"></li>
-    <li>
-      <a class:list={['dock-item', { running: current === 'resume' }]} href="/resume" aria-current={current === 'resume' ? 'page' : undefined}>
-        <svg class="app-icon" width="44" height="44" style="--app-color:var(--app-postmortem)" aria-hidden="true">
-          <use href="#i-doc"></use>
-        </svg>
-        <span class="dock-label">CV</span>
-      </a>
-    </li>
   </ul>
 </nav>
 
 <style>
   .dock {
     position: fixed;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     left: 50%;
-    bottom: 8px;
     z-index: 1000;
+    padding: 0 8px;
     transform: translateX(-50%);
-    padding: 6px;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    background: color-mix(in srgb, var(--panel) 82%, transparent);
-    box-shadow: var(--shadow-window-rest);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: var(--shadow-window);
   }
 
   ul {
     display: flex;
-    gap: 6px;
+    justify-content: center;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -78,142 +78,135 @@ const items = [
 
   .dock-sep {
     width: 1px;
-    margin: 8px 2px;
-    background: var(--border);
+    height: 44px;
+    margin: 12px 4px 0;
+    background: var(--border-strong);
   }
 
   .dock-item {
     position: relative;
     display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 12px;
+    justify-items: center;
+    align-content: start;
+    gap: 4px;
+    width: 76px;
+    height: 72px;
+    padding-top: 8px;
     text-decoration: none;
-    transition:
-      transform var(--motion-fast) var(--ease-out),
-      background var(--motion-fast);
   }
 
-  .dock-item:hover {
+  .dock-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--app-color);
+    color: #fff;
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .dock-label {
+    color: var(--muted);
+    font: 500 var(--fs-xs) / 1.25 var(--font);
+    white-space: nowrap;
+  }
+
+  .dock-item:hover .dock-icon {
     transform: translateY(-2px);
-    background: var(--raised);
   }
 
-  .dock-item:active {
-    transform: scale(0.96);
+  .dock-item:hover .dock-label,
+  .dock-item.running .dock-label {
+    color: var(--text);
+  }
+
+  .dock-item.running .dock-label {
+    font-weight: 600;
   }
 
   .dock-item.running::after {
     content: '';
     position: absolute;
-    bottom: 1px;
-    width: 5px;
-    height: 5px;
-    border-radius: 3px;
-    background: var(--accent);
+    bottom: 4px;
+    width: 20px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent-text);
   }
 
-  .dock-label {
-    position: absolute;
-    bottom: 60px;
-    padding: 3px 8px;
-    border-radius: var(--radius-sm);
-    background: var(--topbar-bg);
-    color: var(--topbar-text);
-    font-size: var(--fs-xs);
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--motion-fast);
+  .dock-item:focus-visible {
+    outline-offset: -3px;
+    border-radius: 8px;
   }
 
-  .dock-item:hover .dock-label,
-  .dock-item:focus-visible .dock-label {
-    opacity: 1;
-  }
-
-  @media (max-width: 640px) {
+  @media (max-width: 760px) {
     .dock {
-      left: 0;
       right: 0;
       bottom: 0;
+      left: 0;
+      height: var(--dock-h);
+      padding: 0 0 env(safe-area-inset-bottom);
       transform: none;
-      padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
       border-width: 1px 0 0;
+      border-color: var(--border);
       border-radius: 0;
-      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      background: var(--sunken);
+      box-shadow: none;
     }
     ul {
       justify-content: space-around;
       gap: 0;
+      max-width: 460px;
+      margin: 0 auto;
     }
     .dock-sep,
     .no-phone {
       display: none;
     }
     .dock-item {
-      grid-template-rows: 30px auto;
-      gap: 2px;
-      width: auto;
-      min-width: 48px;
-      height: 58px;
-      padding-top: 4px;
-    }
-    .dock-item:hover {
-      transform: none;
-    }
-    .dock-item .app-icon {
-      width: 28px;
-      height: 28px;
-    }
-    .dock-label {
-      position: static;
-      padding: 0;
-      background: none;
-      color: var(--muted);
-      font-size: 10px;
-      opacity: 1;
-    }
-    .dock-item.running .dock-label {
-      color: var(--text);
-      font-weight: 600;
-    }
-    .dock-item.running::after {
-      top: 0;
-      bottom: auto;
-      width: 18px;
-      height: 3px;
-      border-radius: 0 0 2px 2px;
+      width: 72px;
     }
   }
 </style>
 
 <script>
-  // Home page: the window in view gets the focused look, and its dock icon runs.
-  const items = [...document.querySelectorAll<HTMLAnchorElement>('[data-dock-spy]')];
-  const wins = [...document.querySelectorAll<HTMLElement>('main .window:not(.file-win)')];
+  // Home page: the window in view is marked in the dock and in the top bar.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-dock-spy], [data-spy]')];
+  const idOf = (a: HTMLAnchorElement) => a.dataset.dockSpy ?? a.dataset.spy!;
+  const wins = [...new Set(links.map(idOf))]
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => !!el);
   if (wins.length) {
     const update = () => {
       const mid = window.innerHeight * 0.35;
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
       let best = wins[0];
       let bestD = Infinity;
       for (const w of wins) {
         const r = w.getBoundingClientRect();
         const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
-        if (d < bestD) {
+        // Homelab and Notes sit side by side: the one that was asked for wins
+        if (d < bestD || (d === bestD && `#${w.id}` === location.hash)) {
           bestD = d;
           best = w;
         }
       }
-      wins.forEach((w) => w.classList.toggle('focused', w === best));
-      items.forEach((a) => a.classList.toggle('running', a.dataset.dockSpy === best.id));
+      // the last window can be too short to reach the middle of the screen
+      if (atEnd) best = document.getElementById('contact') ?? best;
+      links.forEach((a) => {
+        const on = idOf(a) === best.id;
+        if (a.dataset.dockSpy) a.classList.toggle('running', on);
+        if (on) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
     };
     let raf = 0;
     window.addEventListener('scroll', () => {
       if (!raf) raf = requestAnimationFrame(() => ((raf = 0), update()));
     }, { passive: true });
     window.addEventListener('resize', update);
+    window.addEventListener('hashchange', update);
     update();
   }
 </script>

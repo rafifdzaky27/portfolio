@@ -29,8 +29,8 @@
   --ok-soft: rgba(115, 191, 105, 0.12);
   --info-soft: rgba(92, 200, 255, 0.12);
   --scrim: rgba(5, 6, 8, 0.72);
-  --shadow-window: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.3);
-  --shadow-window-rest: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.25);
+  --shadow-window: 0 16px 40px rgba(13, 14, 18, 0.6);
+  --shadow-window-rest: 0 6px 16px rgba(13, 14, 18, 0.4);
 }
 
 :root[data-theme='light'] {
@@ -58,8 +58,8 @@
   --ok-soft: rgba(42, 125, 52, 0.1);
   --info-soft: rgba(10, 115, 168, 0.1);
   --scrim: rgba(31, 35, 41, 0.45);
-  --shadow-window: 0 18px 40px rgba(20, 24, 32, 0.22), 0 0 0 1px rgba(20, 24, 32, 0.12);
-  --shadow-window-rest: 0 8px 20px rgba(20, 24, 32, 0.14), 0 0 0 1px rgba(20, 24, 32, 0.1);
+  --shadow-window: 0 16px 40px rgba(20, 24, 32, 0.22);
+  --shadow-window-rest: 0 6px 16px rgba(20, 24, 32, 0.14);
 }
 
 :root {
@@ -67,29 +67,28 @@
   --topbar-h: 32px;
   --titlebar-h: 36px;
   --radius-window: 10px;
-  --topbar-bg: #0b0c0f;
-  --topbar-text: #e6e9ee;
-  --app-monitoring: #3d71d9;
-  --app-browser: #1f8a8a;
-  --app-chat: #7c5cd1;
-  --app-files: #c9861a;
-  --app-settings: #56606d;
-  --app-phone: #2f8a3a;
-  --app-postmortem: #4b5563;
-  --app-logs: #2f6690;
-  --app-deploys: #b85c1e;
-  --app-db: #a3485f;
-  --app-incident: #c43d3d;
+  /* the dock is fixed; the page ends with this much free space under it */
+  --dock-h: calc(86px + env(safe-area-inset-bottom));
+
+  /* one colour per section, see src/data/apps.ts */
+  --app-about: #2f8a3a;
+  --app-work: #3d71d9;
+  --app-projects: #1f8a8a;
+  --app-experience: #c9861a;
+  --app-homelab: #b85c1e;
+  --app-notes: #c43d3d;
+  --app-contact: #7c5cd1;
+  --app-cv: #4b5563;
 
   /* type */
   --font: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --font-sans: var(--font);
   --font-mono: var(--mono);
-  --fs-xs: 11px;
-  --fs-sm: 12px;
-  --fs: 13px;
-  --fs-md: 15px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs: 15px;
+  --fs-md: 16px;
   --fs-lg: 20px;
   --fs-xl: 28px;
   --fs-2xl: 40px;
@@ -179,5 +178,12 @@
     --dur: 0ms;
     --motion-fast: 0ms;
     --motion-base: 0ms;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --topbar-h: 48px;
+    --dock-h: calc(76px + env(safe-area-inset-bottom));
   }
 }

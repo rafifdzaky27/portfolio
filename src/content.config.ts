@@ -9,7 +9,7 @@ const work = defineCollection({
     kicker: z.string(),
     summary: z.string(),
     order: z.number(),
-    context: z.string(),
+    context: z.string().optional(),
     period: z.string(),
     role: z.string(),
     stack: z.array(z.string()),

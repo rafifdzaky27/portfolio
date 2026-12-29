@@ -11,6 +11,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--topbar-h) + 20px);
+  scroll-padding-bottom: var(--dock-h);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -170,9 +171,9 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-height: 36px;
-  padding: 7px 14px;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 18px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--raised);
@@ -201,18 +202,13 @@ kbd {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
+  font-weight: 600;
 }
 
 .btn.primary:hover,
 .btn--primary:hover {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
-}
-
-.btn-lg {
-  min-height: 42px;
-  padding: 10px 18px;
-  font-size: var(--fs-md);
 }
 
 .arrow-link {

@@ -1,0 +1,171 @@
+---
+// The results of the CI/CD case study, drawn to count: one mark per deploy run,
+// three failures in 200, one bar per minute, one figure per engineer.
+const rows = (count: number, pitch: number) => Array.from({ length: count }, (_, i) => i * pitch + 2);
+const failed = [
+  { x: 45, y: 14 },
+  { x: 104, y: 20.5 },
+  { x: 183, y: 1.5 },
+];
+---
+
+<section class="results" aria-label="Results">
+  <div class="total">
+    <svg class="marks" viewBox="0 0 556 104" aria-hidden="true">
+      {rows(17, 6.25).map((y) => <path d={`M0 ${y}H556`} stroke-width="4" stroke-dasharray="4 2" />)}
+    </svg>
+    <p><b>1,581</b> <span>production deploy runs, <br />Jan to 5 Dec 2026</span></p>
+  </div>
+  <div class="cells">
+    <div>
+      <svg class="marks" viewBox="0 0 198 24" aria-hidden="true">
+        {rows(4, 6.5).map((y) => <path d={`M0 ${y - 0.5}H198.4`} stroke-width="2.6" stroke-dasharray="2.4 1.6" />)}
+        {failed.map((f) => <path class="x" d={`M${f.x - 3.5} ${f.y - 2}l7 7m0-7l-7 7`} />)}
+      </svg>
+      <b>1.5%</b>
+      <p>failed, steady-state (4.4% including each pipeline's first 7 days)</p>
+    </div>
+    <div>
+      <svg class="marks bars" viewBox="0 0 94 22" aria-hidden="true">
+        <path d="M0 11H94" stroke-width="22" stroke-dasharray="4 6"></path>
+      </svg>
+      <b>10 min</b>
+      <p>median recovery</p>
+    </div>
+    <div>
+      <span class="people" aria-hidden="true">
+        {Array.from({ length: 7 }, () => <svg class="ic" width="16" height="16"><use href="#l-user-round" /></svg>)}
+      </span>
+      <b>7</b>
+      <p>engineers deploying</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .results {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--sunken);
+  }
+
+  .marks {
+    width: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--muted);
+  }
+
+  .x {
+    stroke: var(--crit);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .total {
+    padding: 23px 23px 14px;
+  }
+
+  .total p {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 14px;
+    color: var(--muted);
+    line-height: 22px;
+  }
+
+  .total b {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+  }
+
+  b {
+    display: block;
+    color: var(--text);
+  }
+
+  .cells {
+    display: grid;
+    grid-template-columns: 236px 184px minmax(0, 1fr);
+    border-top: 1px solid var(--border);
+  }
+
+  .cells > div {
+    padding: 17px 16px 17px 23px;
+  }
+
+  .cells > div + div {
+    border-left: 1px solid var(--border);
+  }
+
+  .cells svg.marks {
+    max-width: 198px;
+    height: 24px;
+  }
+
+  .cells svg.bars {
+    width: 94px;
+  }
+
+  .cells b {
+    margin-top: 10px;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .cells p {
+    margin-top: 4px;
+    color: var(--muted);
+    line-height: 21px;
+  }
+
+  .people {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    height: 24px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 760px) {
+    .total {
+      padding: 16px;
+    }
+    .total p {
+      gap: 14px;
+    }
+    .total b {
+      font-size: 44px;
+    }
+    .cells {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cells > div {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 8px 12px;
+      align-items: baseline;
+      padding: 14px 16px;
+    }
+    .cells > div + div {
+      border-top: 1px solid var(--border);
+      border-left: 0;
+    }
+    .cells > div > :first-child {
+      grid-column: 1 / -1;
+    }
+    .cells b {
+      margin: 0;
+      font-size: 26px;
+    }
+    .cells p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+    }
+  }
+</style>

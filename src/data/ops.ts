@@ -50,7 +50,7 @@ const allPostmortems: Postmortem[] = [
     lesson:
       "The host answered ping while everything on it was frozen, so ping alone does not show that a host works. Clients that use the lab's DNS go down with the lab. This site's own status check runs too rarely to catch an outage like this.",
     actions: [
-      { done: false, text: 'A hardware watchdog, so a frozen host reboots itself.' },
+      { done: true, text: 'A hardware watchdog, so a frozen host reboots itself. Installed on 28 December 2026; not yet tested with a real freeze.' },
       { done: false, text: 'A DNS fallback for clients, so a lab outage does not take name resolution with it.' },
       { done: false, text: 'A status check that runs on a reliable schedule.' },
     ],
