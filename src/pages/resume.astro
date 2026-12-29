@@ -49,14 +49,14 @@ import { person } from '../data/profile';
         <h2>Rafif Dzaky Daniswara</h2>
         <p>DevOps Engineer | CI/CD, Observability &amp; Site Reliability</p>
         <p>
-          Bogor, West Java · <a href={person.phoneHref}>{person.phone}</a> · <a href={`mailto:${person.email}`}>{person.email}</a> ·
-          <a href={person.linkedin}>linkedin.com/in/rafifdzaky</a> · <a href={person.github}>github.com/rafifdzaky27</a> ·
+          Bogor, West Java · <a href={person.phoneHref}>{person.phone}</a> · <a href={`mailto:${person.email}`}>{person.email}</a> ·{' '}
+          <a href={person.linkedin}>linkedin.com/in/rafifdzaky</a> · <a href={person.github}>github.com/rafifdzaky27</a> ·{' '}
           <a href="https://rafifdzaky.com">rafifdzaky.com</a>
         </p>
 
         <h3>Summary</h3>
         <p>
-          DevOps Engineer owning CI/CD, Linux servers and observability for 19 production services: built a versioned
+          DevOps Engineer owning CI/CD, Linux servers and observability for 20+ production services: built a versioned
           blue/green deployment platform and raised monitoring coverage from 50% to 100%. Full-stack background in Node.js,
           React and Laravel.
         </p>
@@ -95,21 +95,26 @@ import { person } from '../data/profile';
         <ul>
           <li>Built a CI/CD pipeline that runs linting, type checks, 700+ tests, and Playwright on every pull request, publishes SHA-tagged images to GHCR, and deploys over Tailscale with smoke tests and automatic rollback.</li>
         </ul>
+        <h4>Epigraph · <a href="https://github.com/rafifdzaky27/epigraph">github.com/rafifdzaky27/epigraph</a> · Self-hosted AI reading companion</h4>
+        <ul>
+          <li>Built a TypeScript app (React, Hono, SQLite) with 900+ tests, Playwright and a backup test in CI on every pull request.</li>
+        </ul>
         <h4>Homelab Infrastructure · Proxmox VE on Lenovo M920s</h4>
         <ul>
           <li>Provisioned Ubuntu VMs and unprivileged LXC containers with Terraform and Ansible, with secrets in Ansible Vault; secured access through Tailscale ACLs, Cloudflare Tunnel, and Caddy.</li>
-          <li>Run a Jellyfin media server with GPU passthrough (Intel Quick Sync), encrypted storage (LUKS, gocryptfs), egress firewall rules, and vzdump backups with verified restores.</li>
+          <li>Set up Prometheus, Alertmanager and Grafana with Telegram alerts, and built a status dashboard (public on GitHub).</li>
+          <li>Run Jellyfin with GPU passthrough and LUKS storage; nightly restic backups of app data with weekly restore tests.</li>
         </ul>
 
         <h3>Technical skills</h3>
         <ul>
           <li><strong>CI/CD and Release:</strong> GitHub Actions (reusable workflows), Docker blue/green deploys, automatic rollback, GHCR, semantic versioning, Playwright, Bash</li>
           <li><strong>Observability and SRE:</strong> Prometheus (PromQL), Alertmanager, Grafana, Loki (LogQL), Grafana Alloy, Blackbox Exporter, UptimeRobot; SLOs and error budgets, DORA metrics, incident response, runbooks</li>
-          <li><strong>Security and Networking:</strong> Trivy, gitleaks, SBOM, ShellCheck, least-privilege SSH (forced commands, sudoers), secrets management, Tailscale, WireGuard, Cloudflare Tunnel, LUKS</li>
+          <li><strong>Security and Networking:</strong> Trivy, gitleaks, SBOM, ShellCheck, least-privilege SSH (forced commands, sudoers), secrets management, Tailscale, WireGuard, Cloudflare Tunnel and Access, LUKS</li>
           <li><strong>Infrastructure as Code (homelab):</strong> Terraform, Ansible, Ansible Vault, Proxmox VE (VMs, LXC), cloud-init</li>
           <li><strong>Linux and Runtime:</strong> Ubuntu, systemd, journalctl, tcpdump, GRUB recovery, kdump, sosreport; Docker Compose, Nginx, Caddy, CloudPanel, PHP-FPM, Supervisor, PM2, DNS/SSL</li>
           <li><strong>Databases:</strong> PostgreSQL, MySQL/MariaDB, Redis; backups, restores, migrations, role-based access</li>
-          <li><strong>Development:</strong> Node.js, React.js, Next.js, Laravel, PHP, JavaScript, REST APIs, microservices, Git</li>
+          <li><strong>Development:</strong> Node.js, React.js, Next.js, Laravel, PHP, TypeScript, JavaScript, REST APIs, microservices, Git</li>
         </ul>
 
         <h3>Education</h3>
