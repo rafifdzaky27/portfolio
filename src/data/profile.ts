@@ -118,6 +118,7 @@ export const skills = {
       { area: 'Virtualization', items: ['Proxmox VE (VMs, LXC)', 'Ubuntu templates', 'cloud-init'] },
       { area: 'IaC / automation', items: ['Terraform', 'Ansible', 'Ansible Vault'] },
       { area: 'Network', items: ['Tailscale', 'WireGuard', 'Cloudflare Tunnel', 'Caddy', 'AdGuard Home', 'Pi-hole'] },
+      { area: 'Monitoring', items: ['Prometheus', 'Alertmanager', 'Grafana', 'Grafana Alloy'] },
       { area: 'Security', items: ['LUKS', 'Proxmox firewalls'] },
       { area: 'Scripting', items: ['Bash', 'Python'] },
     ],
